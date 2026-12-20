@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10151c"><title>Bass Notes Studio</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#10151c;--panel:#19212b;--line:#303c49;--text:#eff4f8;--muted:#a7b5c4;--mint:#68edc2;--gold:#ffd075;--pink:#f3a6e2;--blue:#8dbbff}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#20343d 0,transparent 40%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,sans-serif;min-height:100vh}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid white;outline-offset:3px}main{max-width:1440px;margin:auto;padding:32px clamp(16px,4vw,60px) 48px}.brand{display:flex;align-items:center;gap:12px;color:var(--mint);font-size:12px;font-weight:800;letter-spacing:.19em;text-transform:uppercase}.logo{width:36px;height:36px;background:#24453e;border:1px solid #407667;border-radius:11px;display:grid;place-items:center}.logo svg{width:24px}header{display:flex;justify-content:space-between;align-items:center;gap:16px}h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.055em;line-height:1.05;margin:13px 0 6px}h2,h3,p{margin:0}.subtitle,.muted{color:var(--muted)}.sound{border:1px solid var(--line);background:var(--panel);border-radius:30px;padding:10px 17px;white-space:nowrap;font-weight:650}.sound[aria-pressed=true]{color:var(--mint)}.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:28px 0 18px}.level{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px 18px;display:flex;gap:12px;align-items:center}.level .num{width:34px;height:34px;border-radius:10px;background:#293440;display:grid;place-items:center;font-weight:800;flex-shrink:0}.level strong,.level small{display:block}.level small{color:var(--muted);font-size:13px}.level.active{border-color:var(--mint);background:#1b332f;box-shadow:inset 0 0 0 1px #68edc244}.level.active .num{background:var(--mint);color:#10251e}.panel{border:1px solid var(--line);background:var(--panel);border-radius:22px;overflow:hidden}.panelhead{padding:22px 24px 15px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.eyebrow{font-size:12px;letter-spacing:.15em;font-weight:800;text-transform:uppercase;color:var(--mint)}h2{font-size:25px;letter-spacing:-.035em}.panelhead p{color:var(--muted);font-size:15px}.tag{font-size:13px;border:1px solid var(--line);border-radius:20px;padding:5px 12px;color:var(--muted)}.playarea{display:grid;grid-template-columns:minmax(0,1fr)}.playarea.quizmode{grid-template-columns:minmax(0,1fr) 210px}.quizrail{padding:12px 16px;border-left:1px solid var(--line)}.quizrail .quizgrid{grid-template-columns:repeat(3,1fr)}.quizrail .stats{gap:8px;flex-wrap:wrap}.quizrail .secondary{margin:8px 4px 0 0}.neckscroll{min-width:0;overflow-x:auto;padding:8px 14px 12px;scrollbar-color:#526575 #19212b}.neck{min-width:760px;position:relative;padding:24px 42px 22px 83px;background:linear-gradient(90deg,#19212b,#1e2932);border-radius:14px}.board{position:relative;height:220px;background:repeating-linear-gradient(2deg,#513426 0px,#63412e 2px,#593a29 5px,#6b4731 8px,#583a29 13px);border:2px solid #38271e;border-radius:3px 17px 17px 3px;box-shadow:0 5px 0 #35251b,0 9px 14px #0006;display:grid;grid-template-columns:.65fr repeat(12,1fr)}.headstock{position:absolute;left:0;top:42px;width:79px;height:182px;background:linear-gradient(120deg,#bb8656,#815631);clip-path:polygon(0 8%,38% 0,100% 20%,100% 80%,35% 100%,0 90%);border-radius:12px}.peg{position:absolute;width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,#fff,#85939d);box-shadow:0 2px 3px #0008;left:var(--x);top:var(--y)}.bodyedge{position:absolute;right:0;top:15px;bottom:13px;width:54px;background:linear-gradient(110deg,#e58658,#a84230 55%,#722b25);border-radius:38% 45% 45% 38%;box-shadow:inset -4px 0 #722d24,0 4px 9px #0006}.board{z-index:1}.fret{position:relative;border-right:3px solid #a5a29c;box-shadow:inset -1px 0 #e6d9bf66;display:grid;grid-template-rows:repeat(4,1fr)}.fret:first-child{border-right:6px solid #e7d7ad}.fret:last-child{border-right:0}.fret .dot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:9px;width:9px;border-radius:50%;background:#e3d6b3a6;pointer-events:none}.fret .dot.double{box-shadow:0 45px #e3d6b3a6,0 -45px #e3d6b3a6}.cell{border:0;background:transparent;position:relative;padding:0;display:grid;place-items:center;min-width:0;z-index:1}.cell:before{content:'';height:var(--wire);position:absolute;left:0;right:-3px;top:50%;transform:translateY(-50%);background:linear-gradient(#e3e2d8,#817e72 55%,#403d36);box-shadow:0 2px 3px #0009;pointer-events:none}.cell:hover,.cell:focus-visible{background:#ffffff1c}.cell .mark{position:relative;z-index:2;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:850;font-size:13px;line-height:1;background:var(--mint);color:#10251e;border:2px solid #d0ffec;box-shadow:0 2px 7px #0008}.cell.target .mark{width:34px;height:34px;background:var(--gold);border-color:#fff0bd;animation:pulse 1.5s infinite}.cell.root .mark{background:var(--mint);border-color:#c9ffec}.cell.major .mark{background:var(--gold);border-color:#ffebbd}.cell.minor .mark{background:var(--pink);border-color:#ffe0f7}.cell.fifth .mark{background:var(--blue);border-color:#d5e5ff}.cell.selected{background:#ffffff24}.cell.selected .mark{outline:2px solid white;outline-offset:2px}@keyframes pulse{50%{box-shadow:0 0 0 5px #ffd07544}}.fretlabels{display:grid;grid-template-columns:.65fr repeat(12,1fr);margin-top:10px;text-align:center;color:var(--muted);font-size:12px;font-weight:650}.stringlabels{position:absolute;left:4px;top:24px;width:28px;height:220px;display:grid;grid-template-rows:repeat(4,1fr);align-items:center;text-align:center;font-weight:800;color:var(--mint)}.under{border-top:1px solid var(--line);padding:12px 24px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.lower{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.card{padding:22px 24px}.readout{display:flex;align-items:center;gap:18px;margin:12px 0}.bigNote{min-width:84px;height:84px;display:grid;place-items:center;border-radius:19px;background:#23443a;border:1px solid #43846c;font-size:42px;font-weight:800;letter-spacing:-.07em;color:var(--mint)}.card h3{font-size:20px;letter-spacing:-.03em}.card p{color:var(--muted);font-size:15px}.action{border:0;border-radius:10px;background:var(--mint);color:#10251e;font-weight:750;padding:10px 16px;margin-top:12px}.secondary{border:1px solid var(--line);border-radius:10px;background:#25303b;font-weight:650;padding:9px 14px}.quizgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:14px}.quizgrid button{border:1px solid #465361;background:#26323e;border-radius:9px;padding:9px 2px;font-weight:700;min-height:42px}.quizgrid button:hover{border-color:var(--mint)}.quizgrid button:disabled{opacity:.55;cursor:default}.stats{display:flex;gap:20px;margin-top:16px;color:var(--muted);font-size:14px}.stats b{color:var(--text)}.legend{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.legend span{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:13px}.swatch{width:11px;height:11px;border-radius:50%;background:var(--c)}.hint{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}[hidden]{display:none!important}@media(max-width:950px){.playarea.quizmode{grid-template-columns:minmax(0,1fr)}.quizrail{border-left:0;border-top:1px solid var(--line)}.quizrail .quizgrid{grid-template-columns:repeat(6,1fr)}}@media(max-width:700px){main{padding-top:20px}.levels{gap:6px;margin-top:18px}.level{padding:10px 7px;display:block;text-align:center}.level .num{margin:0 auto 5px;width:26px;height:26px}.level strong{font-size:13px}.level small{display:none}.lower{grid-template-columns:1fr}.panelhead,.card{padding:16px}.sound{padding:8px 11px;font-size:13px}.under{padding:10px 16px}.neckscroll{padding:6px 8px 10px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* Fretboard and quiz celebration */
+.octaves{display:flex;border:1px solid var(--line);border-radius:11px;padding:3px;background:#111820}
+.octaves button{border:0;border-radius:8px;background:transparent;padding:7px 11px;font-weight:700;font-size:14px;color:var(--muted)}
+.octaves button[aria-pressed=true]{background:#24443b;color:var(--mint);box-shadow:inset 0 0 0 1px #437969}
+.neck.short{min-width:0}
+.neck.short.large{min-width:1000px}
+.quizfeedback{margin-top:12px;font-size:14px;font-weight:700;color:var(--gold)}
+.quizfeedback.right{color:var(--mint)}
+.nextprimary{display:block;width:100%;margin-top:10px;padding:12px 10px;background:var(--mint);color:#10251e;border:2px solid #a9ffdf;border-radius:12px;font-weight:850;font-size:16px;box-shadow:0 0 0 3px #68edc233,0 4px 12px #0004;animation:next-glow .8s ease-in-out 3}
+@keyframes next-glow{50%{box-shadow:0 0 0 6px #68edc244,0 4px 14px #68edc244}}
+@media(max-width:1200px){.quizrail .nextprimary{width:auto;min-width:170px}.quizrail .quizfeedback{margin-top:10px}}
+
+.viewtools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#zoom[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+.neck{min-width:900px;padding:24px 8px 22px;background:linear-gradient(90deg,#19212b,#202a33)}
+.neck.large{min-width:1750px}
+.board{border-radius:5px;background:repeating-linear-gradient(2deg,#483026 0px,#593b2b 2px,#503326 5px,#62402d 8px,#503326 13px)}
+.openname{position:relative;z-index:2;background:#312923;color:#e9e1d4;border:1px solid #8c7359;border-radius:7px;font-size:12px;font-weight:800;min-width:20px;line-height:21px;text-align:center}
+.cell .mark{width:24px;height:24px;font-size:11px}
+.cell.target .mark{width:26px;height:26px}
+.cell .mark,.cell .openname{grid-area:1/1}
+.cell.selected .openname,.cell.target .openname,.cell.root .openname,.cell.major .openname,.cell.minor .openname,.cell.fifth .openname{visibility:hidden}
+.fret{border-right-width:2px}
+.fret .dot.double{background:transparent}
+.fretlabels{font-size:12px;gap:0}
+@media(max-width:1200px){.playarea.quizmode{grid-template-columns:minmax(0,1fr)}.quizrail{border-left:0;border-top:1px solid var(--line)}.quizrail .quizgrid{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:700px){
+ .neck:not(.large){min-width:0;padding:24px 5px 18px}
+ .neck:not(.large) .board,.neck:not(.large) .fretlabels{grid-template-columns:repeat(var(--positions,25),minmax(0,1fr))!important}
+ .neck:not(.large) .fret{border-right-width:1px;box-shadow:none}
+ .neck:not(.large) .fretlabels span:not(:first-child):not(:nth-child(13)):not(:last-child){visibility:hidden}
+ .neck:not(.large) .dot,.neck:not(.large) .openname{display:none}
+ .neck:not(.large) .cell .mark{width:15px;height:15px;border-width:1px;font-size:8px}
+ .neck:not(.large) .cell.target .mark{width:17px;height:17px}
+}
+.celebration{position:absolute;right:32px;top:6px;width:152px;height:148px;z-index:5;pointer-events:none;filter:drop-shadow(0 5px 8px #0007)}
+.neckscroll{position:relative}
+.celebration svg{overflow:visible}
+.celebration .olive-body{transform-origin:76px 82px}
+.celebration .arm-left,.celebration .arm-right{transform-box:fill-box}
+.celebration .arm-left{transform-origin:95% 95%}
+.celebration .arm-right{transform-origin:5% 95%}
+.celebration.run .olive-body{animation:olive-bounce .45s ease-in-out 5}
+.celebration.run .arm-left{animation:left-raise .4s ease-out both,left-jazz .22s .4s ease-in-out 9 alternate}
+.celebration.run .arm-right{animation:right-raise .4s ease-out both,right-jazz .22s .4s ease-in-out 9 alternate}
+.celebration.run .spark{animation:sparkle .65s ease-out 3}
+@keyframes olive-bounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+@keyframes left-raise{from{transform:rotate(-95deg)}to{transform:rotate(0)}}
+@keyframes right-raise{from{transform:rotate(95deg)}to{transform:rotate(0)}}
+@keyframes left-jazz{from{transform:rotate(-12deg)}to{transform:rotate(13deg)}}
+@keyframes right-jazz{from{transform:rotate(12deg)}to{transform:rotate(-13deg)}}
+@keyframes sparkle{0%{opacity:0;transform:translateY(7px)}35%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+.soundtools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#testSound{font-size:13px}
+#audioStatus{font-size:13px;color:var(--muted);min-height:1.3em;text-align:right}
+/* Compact workspace */
+.cell.scale-route .mark{box-shadow:0 0 0 2px #68edc2,0 2px 7px #0008}
+.cell.scale-playing .mark{box-shadow:0 0 12px #ffd075}
+.scaleNotes span{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;padding:3px 6px}
+.scaleNotes small{font-size:10px;font-weight:600;white-space:nowrap}
+
+main{max-width:1600px;padding:12px clamp(12px,2.2vw,34px) 14px}
+header{min-height:32px}.logo{width:28px;height:28px;border-radius:8px}.logo svg{width:19px}
+.sound,.soundtools .secondary{padding:5px 11px;font-size:13px}
+#audioStatus:empty{display:none}#audioStatus{min-height:0}
+h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
+.subtitle{font-size:14px;line-height:1.35;margin-top:3px}
+.levels{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0}
+.level{padding:8px 12px;border-radius:12px;gap:9px;line-height:1.25}
+.level .num{width:27px;height:27px;border-radius:8px}.level small{font-size:12px}
+.panelhead{padding:10px 16px 7px;gap:8px}.panelhead h2{font-size:21px;line-height:1.2}
+.panelhead p{font-size:14px;line-height:1.3}.eyebrow{font-size:11px}
+.viewtools{gap:7px}.segment{display:flex;border:1px solid var(--line);border-radius:9px;padding:2px;background:#111820}
+.segment button{border:0;border-radius:7px;background:transparent;padding:5px 9px;font-size:13px;font-weight:700;color:var(--muted)}
+.segment button[aria-pressed=true]{background:#24443b;color:var(--mint);box-shadow:inset 0 0 0 1px #437969}
+#zoom{padding:6px 10px;font-size:13px}
+.neckscroll{padding:4px 10px 6px}.neck{min-width:0;padding:12px 6px 8px}
+.neck.large{min-width:1750px}.neck.short.large{min-width:1000px}
+.board{height:clamp(156px,25vh,220px)}
+.fret{grid-template-rows:repeat(var(--strings,4),minmax(0,1fr))}
+.fret .dot.double{box-shadow:0 calc(clamp(156px,25vh,220px) / var(--strings,4) * .8) #e3d6b3a6,0 calc(clamp(156px,25vh,220px) / var(--strings,4) * -.8) #e3d6b3a6}
+.fretlabels{margin-top:5px}.under{padding:5px 16px;font-size:12px}
+.lower{gap:10px;margin-top:10px;grid-template-columns:1fr 1fr}
+.card{padding:12px 16px}.card h3{font-size:18px;line-height:1.25}.card p{font-size:14px;line-height:1.35}
+.readout{gap:12px;margin:5px 0}.bigNote{min-width:54px;height:54px;font-size:28px;border-radius:12px}
+#replay,.card .secondary{padding:5px 10px;font-size:13px}.legend{margin-top:6px;gap:5px}
+.hint{margin-top:7px;font-size:12px}
+.playarea.quizmode{grid-template-columns:minmax(0,1fr) 230px}
+.quizrail{padding:8px 12px}.quizrail .quizgrid{grid-template-columns:repeat(4,1fr);gap:4px;margin-top:5px}
+.quizgrid button{min-height:30px;padding:4px 2px;font-size:14px}
+.quizrail .stats{margin-top:7px;gap:10px;font-size:12px}.quizfeedback{margin-top:5px}
+.nextprimary{padding:7px;margin-top:6px;font-size:14px}.quizrail .secondary{padding:4px 8px;margin:5px 0 0;font-size:12px}
+.scaleDegree .mark{background:#b3c5ff;border-color:#dce4ff}
+.cell.scale-playing .mark{background:var(--gold);border-color:#fff1be;outline:3px solid #fff;outline-offset:1px;box-shadow:0 0 12px #ffd075}
+.cell.scaleDegree .openname,.cell.scale-playing .openname{visibility:hidden}
+.scaleNotes{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+.scaleNotes span{padding:3px 8px;border:1px solid var(--line);border-radius:7px;font-size:14px;font-weight:750;background:#26323e}
+.scaleNotes span.playing{background:var(--gold);color:#30210b;border-color:#fff1be}
+#scaleStatus{margin-top:5px}#scalePlay{margin-top:4px}
+@media(min-width:701px) and (max-width:1200px){
+ .playarea.quizmode{grid-template-columns:minmax(0,1fr) 210px}
+ .quizrail{border-left:1px solid var(--line);border-top:0}
+ .quizrail .quizgrid{grid-template-columns:repeat(4,1fr)}
+}
+@media(min-width:701px) and (max-height:700px){
+ main{padding-top:6px;padding-bottom:6px}.levels{margin:6px 0}.panelhead{padding:6px 12px}
+ .board{height:clamp(144px,23vh,170px)}.card{padding:8px 12px}.lower{margin-top:6px}
+ .hint{margin-top:3px}.subtitle{display:none}
+}
+@media(max-width:700px){
+ main{padding:10px 12px}.level{padding:7px 3px}.level small{display:none}
+ .playarea.quizmode{grid-template-columns:minmax(0,1fr)}
+ .quizrail{border-left:0;border-top:1px solid var(--line)}
+ .quizrail .quizgrid{grid-template-columns:repeat(6,1fr)}
+ .neck.large{min-width:1750px}.neck.short.large{min-width:1000px}
+ .board{height:220px}.fret .dot.double{box-shadow:0 30px #e3d6b3a6,0 -30px #e3d6b3a6}
+}
+ .modeControls{padding:4px 16px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.modeControls label{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700}
+.modeControls select,.modeChoices button{font:inherit;color:var(--text);border:1px solid #465361;background:#26323e;border-radius:9px;padding:7px 10px}
+.modeChoices{display:flex;gap:5px;flex-wrap:wrap}
+.modeChoices button{font-size:14px;font-weight:700}
+.modeChoices button[aria-pressed=true]{background:#24443b;color:var(--mint);border-color:var(--mint)}
+.cell.mode-route .mark{box-shadow:0 0 0 2px #68edc2,0 2px 7px #0008}
+@media(max-width:700px){.levels{grid-template-columns:repeat(6,minmax(0,1fr))}.level{min-width:0}.level strong{font-size:11px}.modeControls{padding:6px 10px}}
+ .sightArea{display:flex;align-items:center;gap:16px;margin:0 16px 8px;padding:4px 12px;background:#111820;border:1px solid var(--line);border-radius:12px}
+ #staff{width:240px;max-width:48%;height:auto;flex-shrink:0;color:#17202a;background:#f4efe4;border-radius:8px}
+ .sightInfo{font-size:14px}.sightInfo p{color:var(--muted)}#sightFeedback{font-weight:700;color:var(--gold)}
+ #sightNext{width:auto;margin:4px 0;padding:7px 14px;animation:none}
+ .cell.sight-match .mark{background:var(--mint);border-color:#c9ffec}
+ .cell.sight-wrong{background:#e56d7166}
+ @media(min-width:701px){.levels{grid-template-columns:repeat(6,minmax(0,1fr))}}
+ @media(max-width:700px){.levels{grid-template-columns:repeat(3,minmax(0,1fr))}.sightArea{margin:0 8px 6px;gap:8px;padding:6px}}
+</style></head><body><main>
+<header><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 10v4M8 5v14M13 2v20M18 7v10M22 10v4"/></svg></span> Bass Notes Studio</div><div class="soundtools"><button class="secondary" id="testSound">Test sound</button><button class="sound" id="sound" aria-pressed="true">◖)) Sound on</button></div></header>
+<div id="audioStatus" role="status"></div><h1>Learn the bass neck</h1><p class="subtitle">Explore notes, test your ears and learn intervals.</p>
+<nav class="levels" aria-label="Practice levels">
+<button class="level active" data-level="1" aria-current="step"><span class="num">1</span><span><strong>Explore</strong><small>Find and hear notes</small></span></button>
+<button class="level" data-level="2"><span class="num">2</span><span><strong>Note quiz</strong><small>Name the highlighted note</small></span></button>
+<button class="level" data-level="3"><span class="num">3</span><span><strong>Intervals</strong><small>Map thirds and fifths</small></span></button>
+<button class="level" data-level="4"><span class="num">4</span><span><strong>Scales</strong><small>Hear a scale in order</small></span></button>
+<button class="level" data-level="5"><span class="num">5</span><span><strong>Modes</strong><small>Explore seven modes</small></span></button>
+<button class="level" data-level="6"><span class="num">6</span><span><strong>Sight reading</strong><small>Read the bass staff</small></span></button>
+</nav>
+<section class="panel"><div class="panelhead"><div><div class="eyebrow" id="levelLabel">Level 1 · Explore</div><h2 id="instruction">Tap a string to hear a note</h2><p id="description">Choose any position between the frets. The open strings are at the left.</p></div><div class="viewtools"><div class="segment" role="group" aria-label="Bass strings"><button data-strings="4" aria-pressed="true">4 strings</button><button data-strings="5" aria-pressed="false">5 strings</button><button data-strings="6" aria-pressed="false">6 strings</button></div>
+<div class="segment" role="group" aria-label="Fret count"><button id="oneOctave" aria-pressed="true">12 frets</button><button id="twoOctaves" aria-pressed="false">24 frets</button></div>
+<div class="segment" id="triadType" role="group" aria-label="Triad type" hidden><button data-triad="major" aria-pressed="true">Major</button><button data-triad="minor" aria-pressed="false">Minor</button></div>
+<div class="segment" id="scaleType" role="group" aria-label="Scale type" hidden><button data-scale="major" aria-pressed="true">Major</button><button data-scale="minor" aria-pressed="false">Minor</button></div><button class="secondary" id="zoom" aria-pressed="false">Larger frets</button></div></div>
+<div id="modeControls" class="modeControls" hidden>
+<label>Root note <select id="modeRoot" aria-label="Mode root note"></select></label>
+<div id="modeChoices" class="modeChoices" role="group" aria-label="Choose a mode"></div>
+</div>
+<div id="sightArea" class="sightArea" hidden>
+ <svg id="staff" viewBox="0 0 270 124" role="img" aria-label="Bass clef exercise"></svg>
+ <div class="sightInfo"><strong>Find the written note</strong><p>Bass guitar music sounds one octave below the written pitch.</p>
+ <p id="sightFeedback" role="status" aria-live="polite"></p>
+ <button id="sightNext" class="nextprimary" hidden>Next note</button></div>
+</div>
+<div class="playarea" id="playarea"><div class="neckscroll"><div class="celebration" id="celebration" aria-hidden="true" hidden>
+<svg viewBox="0 0 152 148" width="152" height="148">
+<defs><linearGradient id="oliveSkin" x2=".8" y2="1"><stop stop-color="#e0ed78"/><stop offset=".55" stop-color="#91b846"/><stop offset="1" stop-color="#527c29"/></linearGradient></defs>
+<g class="spark" fill="#ffd075"><path d="M19 29l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M129 19l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><circle cx="37" cy="18" r="3"/><circle cx="137" cy="55" r="3"/></g>
+<g class="olive-body">
+<g class="arm-left" stroke="#486b27" stroke-linecap="round" stroke-linejoin="round">
+<path d="M51 91 Q29 85 24 57" fill="none" stroke-width="7"/>
+<path d="M24 61 Q14 57 12 50 L7 39 Q6 35 9 34 Q12 34 16 44 L12 30 Q11 26 14 25 Q17 25 21 41 L20 25 Q20 21 23 21 Q26 21 27 40 L30 28 Q32 25 35 27 Q37 29 32 45 L38 40 Q41 38 43 41 Q45 44 35 54 Q31 61 24 61Z" fill="#b4d45c" stroke-width="2"/>
+</g>
+<g class="arm-right" stroke="#486b27" stroke-linecap="round" stroke-linejoin="round">
+<path d="M101 91 Q123 85 128 57" fill="none" stroke-width="7"/>
+<path d="M128 61 Q138 57 140 50 L145 39 Q146 35 143 34 Q140 34 136 44 L140 30 Q141 26 138 25 Q135 25 131 41 L132 25 Q132 21 129 21 Q126 21 125 40 L122 28 Q120 25 117 27 Q115 29 120 45 L114 40 Q111 38 109 41 Q107 44 117 54 Q121 61 128 61Z" fill="#b4d45c" stroke-width="2"/>
+</g>
+<ellipse cx="76" cy="88" rx="32" ry="43" transform="rotate(-12 76 88)" fill="url(#oliveSkin)" stroke="#4d7529" stroke-width="2.5"/>
+<ellipse cx="68" cy="49" rx="12" ry="6" transform="rotate(-18 68 49)" fill="#b14336" stroke="#6b3427" stroke-width="2"/>
+<ellipse cx="65" cy="68" rx="7" ry="9" fill="white"/><ellipse cx="84" cy="68" rx="7" ry="9" fill="white"/>
+<circle cx="67" cy="69" r="3.5" fill="#253020"/><circle cx="85" cy="69" r="3.5" fill="#253020"/>
+<path d="M65 84 Q76 99 89 82 Q79 110 65 84Z" fill="#34491e" stroke="#405821" stroke-width="1.5"/>
+<path d="M69 85 Q78 91 86 84" fill="none" stroke="#fff3d0" stroke-width="3" stroke-linecap="round"/>
+<path d="M62 110 Q73 119 88 112" fill="none" stroke="#719535" stroke-width="2" stroke-linecap="round"/>
+</g></svg></div><div class="neck short"><div class="board" id="board" aria-label="Bass fretboard"></div><div class="fretlabels" id="fretlabels"></div></div></div>
+<aside class="quizrail" id="quizrail" hidden><div class="eyebrow">Your answer</div><h3>Select a note</h3></aside></div>
+<div class="under"><span id="stringGuide">G · D · A · E from top to bottom</span><span>Use Larger frets for wider touch targets</span></div></section>
+<div class="lower"><section class="panel card" aria-live="polite"><div class="eyebrow" id="readLabel">Current note</div><div class="readout"><div class="bigNote" id="note">—</div><div><h3 id="noteTitle">Ready to explore</h3><p id="noteDetail">Tap a string position above.</p></div></div><button class="secondary" id="replay" disabled>Play note again</button><div class="legend" id="legend" hidden></div></section>
+<section class="panel card" id="side"><div class="eyebrow" id="sideLabel">Practice tip</div><h3 id="sideTitle">Start with the open strings</h3><p id="sideText">The open strings are at the left. Each fret raises the pitch by one semitone, and fret 12 and 24 mark the octaves.</p><div id="quizArea" hidden><div class="quizgrid" id="answers"></div><div id="quizFeedback" class="quizfeedback" role="status" hidden></div><button class="nextprimary" id="next" hidden>Next question</button><div class="stats"><span>Correct <b id="score">0 / 0</b></span><span>Streak <b id="streak">0</b></span></div><button class="secondary" id="reset">Reset score</button></div><div id="scaleArea" hidden><div class="scaleNotes" id="scaleNotes" aria-label="Scale notes"></div><button class="secondary" id="scalePlay" disabled>Play scale</button><p id="scaleStatus" role="status">Tap a root to play the scale.</p></div><div id="intervalArea" hidden><div class="scaleNotes" id="triadNotes" aria-label="Triad notes"></div><button class="secondary" id="triadPlay" disabled>Play triad</button><p id="triadStatus" role="status">Tap a root to hear the triad.</p></div></section></div>
+<p class="hint" id="tuningHint">Standard tuning · E1 A1 D2 G2 · Sharps are used for note names</p>
+</main>
+<script>
+const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const tunings={
+ 4:[{name:'G',midi:43},{name:'D',midi:38},{name:'A',midi:33},{name:'E',midi:28}],
+ 5:[{name:'G',midi:43},{name:'D',midi:38},{name:'A',midi:33},{name:'E',midi:28},{name:'B',midi:23}],
+ 6:[{name:'C',midi:48},{name:'G',midi:43},{name:'D',midi:38},{name:'A',midi:33},{name:'E',midi:28},{name:'B',midi:23}]
+};
+let strings=tunings[4],scaleType='major',scaleActive=null,scaleTimer=null,scalePlaying=false,scaleSequence=[];
+let triadType='major',triadSequence=[],triadActive=null,triadTimer=null,triadPlaying=false;
+const triadPatterns={major:{steps:[0,4,7,12],labels:['R','3','5','8']},minor:{steps:[0,3,7,12],labels:['R','3m','5','8']}};
+const scalePatterns={major:{steps:[0,2,4,5,7,9,11,12],degrees:['1','2','3','4','5','6','7','8']},minor:{steps:[0,2,3,5,7,8,10,12],degrees:['1','2','♭3','4','5','♭6','♭7','8']}};
+const modes=[
+ {name:'Ionian',alias:'Major',steps:[0,2,4,5,7,9,11,12],degrees:['1','2','3','4','5','6','7','8']},
+ {name:'Dorian',steps:[0,2,3,5,7,9,10,12],degrees:['1','2','♭3','4','5','6','♭7','8']},
+ {name:'Phrygian',steps:[0,1,3,5,7,8,10,12],degrees:['1','♭2','♭3','4','5','♭6','♭7','8']},
+ {name:'Lydian',steps:[0,2,4,6,7,9,11,12],degrees:['1','2','3','♯4','5','6','7','8']},
+ {name:'Mixolydian',steps:[0,2,4,5,7,9,10,12],degrees:['1','2','3','4','5','6','♭7','8']},
+ {name:'Aeolian',alias:'Natural minor',steps:[0,2,3,5,7,8,10,12],degrees:['1','2','♭3','4','5','♭6','♭7','8']},
+ {name:'Locrian',steps:[0,1,3,5,6,8,10,12],degrees:['1','♭2','♭3','4','♭5','♭6','♭7','8']}
+];
+let modeIndex=0,modeRoot=0;
+const el=id=>document.getElementById(id);
+let maxFrets=12,level=1,selected=null,target=null,correct=0,total=0,streak=0,answered=false,muted=false,audioContext;
+const noteName=m=>names[(m%12+12)%12];
+const pitch=m=>noteName(m)+(Math.floor(m/12)-1);
+let celebrationTimer, fallbackAudio, activeSources=[];
+let sightTarget=null,sightSolved=false,sightWrong=null;
+// Standard bass guitar notation is one octave above the sounding pitch.
+function drawStaff(m){
+ const written=m+12,letter=noteName(m)[0],octave=Math.floor(written/12)-1;
+ const degree=octave*7+'CDEFGAB'.indexOf(letter);
+ const y=84-(degree-(2*7+4))*6;
+ const ns='http://www.w3.org/2000/svg',svg=el('staff');svg.replaceChildren();
+ function shape(tag,attrs,text){
+  const node=document.createElementNS(ns,tag);
+  Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,v));
+  if(text)node.textContent=text;svg.append(node);return node;
+ }
+ for(let line=36;line<=84;line+=12)shape('line',{x1:15,x2:255,y1:line,y2:line,stroke:'currentColor','stroke-width':1.5});
+ // Bass clef curl and the two dots surrounding the F line.
+ shape('path',{d:'M29 49 C24 41 31 34 40 35 C55 35 60 48 54 60 C49 71 37 79 25 83 C36 75 46 65 48 54 C50 45 45 39 38 39 C33 39 30 42 29 45 C35 42 40 46 39 51 C38 57 30 58 27 53 Z',fill:'currentColor'});
+ shape('circle',{cx:62,cy:42,r:3,fill:'currentColor'});shape('circle',{cx:62,cy:54,r:3,fill:'currentColor'});
+ const x=147;
+ for(let line=96;line<=y;line+=12)shape('line',{x1:x-15,x2:x+15,y1:line,y2:line,stroke:'currentColor','stroke-width':1.7});
+ for(let line=24;line>=y;line-=12)shape('line',{x1:x-15,x2:x+15,y1:line,y2:line,stroke:'currentColor','stroke-width':1.7});
+ if(noteName(m).includes('♯')){
+  // Draw the sharp with strokes so it works without a music font.
+  shape('path',{d:'M121 '+(y-13)+' v26 M128 '+(y-15)+' v26 M117 '+(y-3)+' l15 -4 M117 '+(y+5)+' l15 -4',stroke:'currentColor','stroke-width':2.3,fill:'none'});
+ }
+ shape('ellipse',{cx:x,cy:y,rx:9,ry:6,transform:'rotate(-18 '+x+' '+y+')',fill:'currentColor'});
+ const down=y<=60;
+ shape('line',{x1:x+(down?-8:8),x2:x+(down?-8:8),y1:y,y2:y+(down?32:-32),stroke:'currentColor','stroke-width':2});
+ svg.setAttribute('aria-label','Bass clef, written '+noteName(m)+octave);
+}
+function sightQuestion(){
+ sightSolved=false;sightWrong=null;selected=null;
+ const pitches=[...new Set(cells.map(c=>c.m))].filter(m=>m>=28&&m<=48&&new Set(cells.filter(c=>c.m===m).map(c=>c.s)).size>=2);
+ const pool=pitches.filter(m=>m!==sightTarget);
+ sightTarget=pool[Math.floor(Math.random()*pool.length)]??pitches[0];
+ drawStaff(sightTarget);
+ el('sightFeedback').textContent='Tap the matching pitch on the fretboard.';
+ el('sightNext').hidden=true;
+ el('note').textContent='?';el('noteTitle').textContent='Read the staff';el('noteDetail').textContent='Choose the matching string and fret.';el('replay').disabled=true;
+ render();
+}
+function sightAnswer(c){
+ if(sightSolved){play(c.m);return;}
+ if(c.m!==sightTarget){
+  sightWrong=c;el('sightFeedback').textContent='Try again. Check the line or space and the octave.';play(c.m);render();return;
+ }
+ sightSolved=true;sightWrong=null;selected=c;describe(c);play(c.m);celebrate();
+ const count=cells.filter(x=>x.m===sightTarget).length;
+ el('sightFeedback').textContent='Correct! '+pitch(c.m)+' sounds here in '+count+' positions. All are highlighted in green.';
+ el('sightNext').hidden=false;render();el('sightNext').focus({preventScroll:true});
+}
+
+function samples(m,sr){
+ const f=440*Math.pow(2,(m-69)/12),len=Math.floor(sr*1.8),out=new Float32Array(len);
+ // A short attack and independently decaying harmonics give the low notes audible presence.
+ const amps=[.48,.27,.17,.105,.065,.04,.025,.015];
+ for(let i=0;i<len;i++){
+  const t=i/sr,attack=Math.min(1,t/.006),fade=Math.min(1,(len-i)/(sr*.08));let v=0;
+  for(let h=1;h<=amps.length;h++){
+   if(f*h>=sr*.45)break;
+   v+=amps[h-1]*Math.sin(2*Math.PI*f*h*t)*Math.exp(-t*(2.8+(h-1)*2.3));
+  }
+  out[i]=v*attack*fade;
+ }
+ return out;
+}
+function wavFallback(m){
+ const sr=22050,data=samples(m,sr),buf=new ArrayBuffer(44+data.length*2),v=new DataView(buf);
+ const str=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
+ str(0,'RIFF');v.setUint32(4,36+data.length*2,true);str(8,'WAVE');str(12,'fmt ');
+ v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);
+ v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,data.length*2,true);
+ data.forEach((x,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true));
+ const url=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+ if(fallbackAudio)fallbackAudio.pause();
+ const a=new Audio(url);fallbackAudio=a;a.volume=.9;
+ const cleanup=()=>URL.revokeObjectURL(url);a.addEventListener('ended',cleanup,{once:true});a.addEventListener('error',cleanup,{once:true});
+ return a.play().then(()=>true,()=>{cleanup();return false;});
+}
+async function play(m,report=false){
+ if(muted){if(report)el('audioStatus').textContent='Sound is muted. Turn sound on first.';return;}
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)throw new Error('Web Audio unavailable');
+  if(!audioContext||audioContext.state==='closed')audioContext=new AC();
+  const ctx=audioContext;
+  if(ctx.state!=='running')await ctx.resume();
+  if(ctx.state!=='running')throw new Error('Audio context is suspended');
+  if(muted)return;
+  activeSources.forEach(src=>{try{src.stop();}catch(e){}});activeSources=[];
+  const data=samples(m,ctx.sampleRate),buf=ctx.createBuffer(1,data.length,ctx.sampleRate);
+  buf.copyToChannel(data,0);
+  const src=ctx.createBufferSource(),gain=ctx.createGain();src.buffer=buf;gain.gain.value=.85;
+  src.connect(gain);gain.connect(ctx.destination);activeSources.push(src);
+  src.onended=()=>{src.disconnect();gain.disconnect();activeSources=activeSources.filter(x=>x!==src);};
+  src.start();
+  if(report)el('audioStatus').textContent='Bass tone playing.';
+ }catch(e){
+  const ok=await wavFallback(m);
+  if(report||!ok)el('audioStatus').textContent=ok?'Bass tone playing.':'Audio is blocked. Check your browser sound permissions and try Test sound.';
+ }
+}
+function celebrate(){
+ const c=el('celebration');clearTimeout(celebrationTimer);c.hidden=false;c.classList.remove('run');
+ void c.offsetWidth;c.classList.add('run');
+ celebrationTimer=setTimeout(()=>{c.hidden=true;c.classList.remove('run');},2600);
+}
+const cells=[];
+function build(){
+ el('board').replaceChildren();el('fretlabels').replaceChildren();cells.length=0;
+ document.querySelector('.neck').style.setProperty('--positions',maxFrets+1);
+ document.querySelector('.neck').style.setProperty('--strings',strings.length);
+ const widths=Array.from({length:maxFrets+1},(_,f)=>f===0?0.8:Math.pow(2,-(f-1)/12)*1.65);
+ const columns=widths.map(w=>'minmax(0,'+w+'fr)').join(' ');
+ el('board').style.gridTemplateColumns=columns;el('fretlabels').style.gridTemplateColumns=columns;
+ for(let f=0;f<=maxFrets;f++){
+  const col=document.createElement('div');col.className='fret';
+  if([3,5,7,9,12,15,17,19,21,24].includes(f)){const dot=document.createElement('i');dot.className='dot'+(f===12||f===24?' double':'');col.append(dot);}
+  for(let s=0;s<strings.length;s++){
+   const m=strings[s].midi+f,b=document.createElement('button');
+   b.className='cell';b.style.setProperty('--wire',(2+s*.95)+'px');
+   b.setAttribute('aria-label',strings[s].name+' string, '+(f?'fret '+f:'open') );
+   b.addEventListener('click',()=>choose({s,f,m}));
+   if(f===0){const label=document.createElement('span');label.className='openname';label.textContent=strings[s].name;b.append(label);}
+   col.append(b);cells.push({s,f,m,b});
+  }
+  el('board').append(col);
+  const lab=document.createElement('span');lab.textContent=f===0?'Open':f;el('fretlabels').append(lab);
+ }
+}
+function mark(c,label,cls){c.b.classList.add(cls);const span=document.createElement('span');span.className='mark';span.textContent=label;c.b.append(span);}
+function render(){
+ cells.forEach(c=>{
+  c.b.className='cell';c.b.replaceChildren();
+  if(c.f===0){const label=document.createElement('span');label.className='openname';label.textContent=strings[c.s].name;c.b.append(label);}
+  if(level===6){
+   c.b.setAttribute('aria-label',strings[c.s].name+' string, '+(c.f?'fret '+c.f:'open'));
+   if(sightSolved&&c.m===sightTarget)mark(c,noteName(c.m),'sight-match');
+   if(sightWrong===c)c.b.classList.add('sight-wrong');
+   if(sightSolved&&selected===c)c.b.classList.add('selected');
+  }else if(level===2){c.b.setAttribute('aria-label',strings[c.s].name+' string, '+(c.f?'fret '+c.f:'open'));if(target&&c.s===target.s&&c.f===target.f)mark(c,answered?noteName(c.m):'?', 'target');}
+  else{
+   c.b.setAttribute('aria-label',strings[c.s].name+' string, '+(c.f?'fret '+c.f:'open')+', '+pitch(c.m));
+   if(level===5&&selected){
+    const i=scaleSequence.indexOf(c);
+    if(i>=0){mark(c,modes[modeIndex].degrees[i],i===0||i===7?'root':'scaleDegree');c.b.classList.add('mode-route');}
+    if(scaleActive===c)c.b.classList.add('scale-playing');
+   }else if(level===4&&selected){
+    const d=(c.m-selected.m+120)%12,pattern=scalePatterns[scaleType],i=pattern.steps.indexOf(d);
+    if(i>=0)mark(c,scaleActive&&c.s===scaleActive.s&&c.f===scaleActive.f&&scaleSequence[7]===scaleActive?'8':pattern.degrees[i],i===0?'root':'scaleDegree');
+    if(scaleSequence.includes(c))c.b.classList.add('scale-route');
+    if(scaleActive&&c.s===scaleActive.s&&c.f===scaleActive.f)c.b.classList.add('scale-playing');
+   }else if(level===3&&selected){
+    const d=(c.m-selected.m+120)%12, third=triadType==='major'?4:3;
+    const mapping={0:[c.m===selected.m+12?'8':'R','root'],[third]:[triadType==='major'?'3':'3m',triadType],7:['5','fifth']};
+    if(triadSequence[3]===c){c.b.replaceChildren();mark(c,'8','root');}
+    if(mapping[d])mark(c,...mapping[d]);
+    if(triadSequence.includes(c))c.b.classList.add('scale-route');
+    if(triadActive===c)c.b.classList.add('scale-playing');
+   }else if(selected&&c.s===selected.s&&c.f===selected.f)mark(c,noteName(c.m),'root');
+   if(selected&&c.s===selected.s&&c.f===selected.f)c.b.classList.add('selected');
+  }
+ });
+}
+function describe(c){el('note').textContent=noteName(c.m);el('noteTitle').textContent=pitch(c.m);el('noteDetail').textContent=strings[c.s].name+' string · '+(c.f?'Fret '+c.f:'Open string');el('replay').disabled=false;}
+function choose(c){
+ if(level===6){sightAnswer(c);return;}
+ if(level===2){if(target&&c.s===target.s&&c.f===target.f)play(c.m);return;}
+ selected=c;describe(c);
+ if(level===5){modeRoot=c.m%12;el('modeRoot').value=String(modeRoot);startScale();return;}
+ if(level===4){startScale();return;}
+ if(level===3){startTriad();return;}
+ play(c.m);render();
+
+}
+function spellScale(root,steps){
+ const letters='CDEFGAB',natural=[0,2,4,5,7,9,11],start=letters.indexOf(noteName(root)[0]);
+ return steps.map((step,i)=>{
+  const index=(start+i)%7,pc=(root+step)%12;
+  const accidental=((pc-natural[index]+18)%12)-6;
+  return letters[index]+(accidental>0?'♯'.repeat(accidental):'♭'.repeat(-accidental));
+ });
+}
+// Find an ascending octave on adjacent strings, with at most three notes per string.
+function findFingering(root,preferred,steps,positions){
+ const byPitch=new Map();
+ positions.forEach(c=>{if(!byPitch.has(c.m))byPitch.set(c.m,[]);byPitch.get(c.m).push(c);});
+ const options=steps.map(step=>byPitch.get(root+step)||[]);
+ if(options.some(a=>!a.length))return null;
+ let best=null,bestScore=Infinity;
+ function visit(path,runCount){
+  const i=path.length;
+  if(i===steps.length){
+   const frets=path.map(c=>c.f),span=Math.max(...frets)-Math.min(...frets);
+   let score=span*2+Math.max(0,span-4)*12;
+   score+=Math.abs(path[0].s-preferred.s)*7+Math.abs(path[0].f-preferred.f)*.4;
+   if(root===preferred.m&&(path[0].s!==preferred.s||path[0].f!==preferred.f))score+=1000;
+   for(let j=1;j<path.length;j++){
+    const a=path[j-1],b=path[j];
+    score+=Math.abs(a.f-b.f)*.8;
+    if(a.s!==b.s)score+=3;
+   }
+   if(score<bestScore){bestScore=score;best=path.slice();}
+   return;
+  }
+  for(const c of options[i]){
+   const prev=path[i-1];
+   if(prev){
+    const change=prev.s-c.s;
+    if(change<0||change>1||(change===0&&(runCount>=3||c.f<=prev.f)))continue;
+   }
+   path.push(c);visit(path,prev&&prev.s===c.s?runCount+1:1);path.pop();
+  }
+ }
+ visit([],0);return best;
+}
+function startScale(){
+ if(!selected)return;
+ stopScale();
+ const pattern=level===5?modes[modeIndex]:scalePatterns[scaleType],lowest=Math.min(...cells.map(c=>c.m));
+ let root=selected.m,sequence=null;
+ while(root>=lowest&&!sequence){sequence=findFingering(root,selected,pattern.steps,cells);if(!sequence)root-=12;}
+ if(!sequence){
+  scaleSequence=[];render();el('scaleStatus').textContent='No ascending fingering fits this range.';return;
+ }
+ scaleSequence=sequence;
+ const chips=el('scaleNotes');chips.replaceChildren();
+ const spelled=spellScale(root,pattern.steps);
+ sequence.forEach((c,i)=>{
+  const chip=document.createElement('span'),name=document.createElement('b'),pos=document.createElement('small');
+  name.textContent=level===5?pattern.degrees[i]+' · '+spelled[i]:spelled[i];pos.textContent=strings[c.s].name+' · '+(c.f?'fret '+c.f:'open');
+  chip.append(name,pos);chip.title='Step '+(i+1)+': '+pos.textContent;chips.append(chip);
+ });
+ el('scalePlay').disabled=false;scalePlaying=true;el('scalePlay').textContent=level===5?'Stop mode':'Stop scale';
+ const first=sequence[0],moved=first.s!==selected.s||first.f!==selected.f;
+ el('scaleStatus').textContent=noteName(selected.m)+' '+(level===5?pattern.name:(scaleType==='major'?'major':'natural minor'))+
+  ' · Up to 3 notes per string'+(moved?' · Start on '+strings[first.s].name+' string, '+(first.f?'fret '+first.f:'open')+(root!==selected.m?' ('+pitch(root)+')':''):'');
+ function step(i){
+  if(!scalePlaying||(level!==4&&level!==5))return;
+  if(i>=sequence.length){stopScale();render();return;}
+  scaleActive=sequence[i];[...chips.children].forEach((chip,j)=>chip.classList.toggle('playing',i===j));
+  render();play(scaleActive.m);
+  scaleTimer=setTimeout(()=>step(i+1),500);
+ }
+ step(0);
+}
+el('scalePlay').addEventListener('click',()=>{
+ if(scalePlaying){stopScale();render();[...el('scaleNotes').children].forEach(c=>c.classList.remove('playing'));}
+ else startScale();
+});
+function stopTriad(){
+ clearTimeout(triadTimer);triadTimer=null;
+ if(triadPlaying){activeSources.forEach(src=>{try{src.stop();}catch(e){}});if(fallbackAudio)fallbackAudio.pause();}
+ triadPlaying=false;triadActive=null;
+ [...el('triadNotes').children].forEach(c=>c.classList.remove('playing'));
+ el('triadPlay').textContent='Play triad';
+}
+function updateTriadLegend(){
+ const entries=[['R · Root','#68edc2'],[triadType==='major'?'3 · Major third':'3m · Minor third',triadType==='major'?'#ffd075':'#f3a6e2'],['5 · Perfect fifth','#8dbbff'],['8 · Octave','#68edc2']];
+ el('legend').replaceChildren();
+ entries.forEach(([label,color])=>{const s=document.createElement('span'),i=document.createElement('i');i.className='swatch';i.style.setProperty('--c',color);s.append(i,document.createTextNode(label));el('legend').append(s);});
+}
+function startTriad(){
+ if(!selected)return;
+ stopTriad();
+ const pattern=triadPatterns[triadType],lowest=Math.min(...cells.map(c=>c.m));
+ let root=selected.m,sequence=null;
+ while(root>=lowest&&!sequence){sequence=findFingering(root,selected,pattern.steps,cells);if(!sequence)root-=12;}
+ if(!sequence){triadSequence=[];render();el('triadStatus').textContent='No ascending triad fits this range.';return;}
+ triadSequence=sequence;
+ const chips=el('triadNotes');chips.replaceChildren();
+ const spelled=spellScale(root,triadType==='major'?[0,2,4,5,7,9,11,12]:[0,2,3,5,7,8,10,12]);
+ const namesForTriad=[spelled[0],spelled[2],spelled[4],spelled[0]];
+ sequence.forEach((c,i)=>{
+  const chip=document.createElement('span'),name=document.createElement('b'),pos=document.createElement('small');
+  name.textContent=pattern.labels[i]+' · '+namesForTriad[i];
+  pos.textContent=strings[c.s].name+' · '+(c.f?'fret '+c.f:'open');
+  chip.append(name,pos);chips.append(chip);
+ });
+ const first=sequence[0],moved=first.s!==selected.s||first.f!==selected.f;
+ el('triadStatus').textContent=noteName(selected.m)+' '+triadType+' triad'+(moved?' · Start on '+strings[first.s].name+' string, '+(first.f?'fret '+first.f:'open')+(root!==selected.m?' ('+pitch(root)+')':''):'');
+ el('noteDetail').textContent='Root '+namesForTriad[0]+' · '+(triadType==='major'?'Major':'Minor')+' 3rd '+namesForTriad[1]+' · Perfect 5th '+namesForTriad[2]+' · Octave '+namesForTriad[3];
+ el('triadPlay').disabled=false;triadPlaying=true;el('triadPlay').textContent='Stop triad';
+ function step(i){
+  if(!triadPlaying||level!==3)return;
+  if(i>=sequence.length){stopTriad();render();return;}
+  triadActive=sequence[i];[...chips.children].forEach((c,j)=>c.classList.toggle('playing',i===j));
+  render();play(triadActive.m);triadTimer=setTimeout(()=>step(i+1),500);
+ }
+ step(0);
+}
+el('triadPlay').addEventListener('click',()=>{if(triadPlaying){stopTriad();render();}else startTriad();});
+document.querySelectorAll('[data-triad]').forEach(b=>b.addEventListener('click',()=>{
+ triadType=b.dataset.triad;
+ document.querySelectorAll('[data-triad]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ updateTriadLegend();if(level===3&&selected)startTriad();
+}));
+function question(){
+ el('celebration').hidden=true;clearTimeout(celebrationTimer);
+ el('quizFeedback').hidden=true;
+ answered=false;selected=null;
+ let c;do{c=cells[Math.floor(Math.random()*cells.length)];}while(target&&c.s===target.s&&c.f===target.f);
+ target=c;el('note').textContent='?';el('noteTitle').textContent='Name this note';el('noteDetail').textContent=strings[c.s].name+' string · '+(c.f?'Fret '+c.f:'Open string');el('replay').disabled=true;
+ el('sideTitle').textContent='Choose a note';el('sideText').textContent='Look for the gold marker, then select its note name.';el('next').hidden=true;
+ [...el('answers').children].forEach(b=>{b.disabled=false;b.style.borderColor='';});render();
+ const scroll=document.querySelector('.neckscroll'),marker=target.b.getBoundingClientRect(),viewport=scroll.getBoundingClientRect();
+ if(marker.left<viewport.left||marker.right>viewport.right)scroll.scrollLeft+=marker.left-viewport.left-viewport.width/2+marker.width/2;
+}
+function answer(i){
+ if(answered||!target)return;
+ const right=target.m%12===i;total++;if(right){correct++;streak++;celebrate();}else streak=0;answered=true;describe(target);play(target.m);
+ el('sideTitle').textContent=right?'Correct!':'Good try';
+ el('sideText').textContent=right?'That is '+noteName(target.m)+'.':'The note is '+noteName(target.m)+'. Try the next one.';
+ el('score').textContent=correct+' / '+total;el('streak').textContent=streak;
+ [...el('answers').children].forEach((b,j)=>{b.disabled=true;if(j===target.m%12)b.style.borderColor='#68edc2';else if(j===i)b.style.borderColor='#f3a6e2';});
+ el('quizFeedback').textContent=right?'Correct! Great work.':'The answer is '+noteName(target.m)+'. Keep going!';
+ el('quizFeedback').classList.toggle('right',right);el('quizFeedback').hidden=false;
+ el('next').hidden=false;render();el('next').focus({preventScroll:true});
+}
+function switchLevel(n){
+ stopScale();stopTriad();triadSequence=[];level=n;selected=null;target=null;answered=false;el('celebration').hidden=true;clearTimeout(celebrationTimer);
+ el('playarea').classList.toggle('quizmode',n===2);el('quizrail').hidden=n!==2;
+ document.querySelectorAll('.level').forEach(b=>{const on=+b.dataset.level===n;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+ el('levelLabel').textContent=['','Level 1 · Explore','Level 2 · Note quiz','Level 3 · Intervals','Level 4 · Scales','Level 5 · Modes','Level 6 · Sight reading'][n];
+ el('instruction').textContent=['','Tap a string to hear a note','What note is highlighted?','Explore intervals from a root','Explore a scale from a root','Explore the seven modes','Find the note on the bass'][n];
+ el('description').textContent=['','Choose any position between the frets. The open strings are at the left.','Identify the gold marker using the 12 note buttons.','Tap a root to hear the root, third, fifth and octave.','Tap a root to map and hear its scale.','Choose a root and mode, or tap the neck to change the root.','Read the note on the staff and tap its position on the neck.'][n];
+ el('triadType').hidden=n!==3;
+ if(n===3){updateTriadLegend();el('triadNotes').replaceChildren();el('triadPlay').disabled=true;el('triadStatus').textContent='Tap a root to hear the triad.';}
+ el('scaleType').hidden=n!==4;el('scaleArea').hidden=n!==4&&n!==5;
+ el('modeControls').hidden=n!==5;el('sightArea').hidden=n!==6;
+ if(n===5){selectModeRoot(false);}
+ 
+ if(n===4){el('scaleNotes').replaceChildren();el('scalePlay').disabled=true;el('scaleStatus').textContent='Tap a root to play the scale.';}
+ el('quizArea').hidden=n!==2;el('intervalArea').hidden=n!==3;el('legend').hidden=n!==3;
+ el('readLabel').textContent=n===3?'Root & intervals':n===2?'Quiz note':'Current note';
+ el('note').textContent='—';el('noteTitle').textContent='Ready to explore';el('noteDetail').textContent='Tap a string position above.';el('replay').disabled=true;
+ el('sideLabel').textContent=n===6?'Sight-reading tip':n===2?'Quiz practice':n===3?'Interval guide':n===4?'Scale guide':n===5?'Mode guide':'Practice tip';
+ el('sideTitle').textContent=n===6?'Look for the same pitch':n===3?'Build your interval map':n===4?'Scale notes':n===5?'Seven sounds, one root':'Start with the open strings';
+ el('sideText').textContent=n===6?'Use the bass clef lines G, B, D, F, A from bottom to top. After a correct answer, every matching pitch is highlighted.':n===4?'Tap a root to hear eight notes, using up to three notes per string.':n===5?'Each mode changes the intervals above the same root. The highlighted route uses up to three notes per string.':n===3?'The root, third, fifth and octave play in order, 500 ms apart. Choose Major or Minor to change the third.':'The open strings are at the left. Each fret raises the pitch by one semitone, and fret 12 and 24 mark the octaves.';
+ if(n===6)sightQuestion();else if(n===2)question();else render();
+}
+el('quizrail').append(el('quizArea'));
+names.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.addEventListener('click',()=>answer(i));el('answers').append(b);});
+[['R · Root','#68edc2'],['3 · Major third','#ffd075'],['3m · Minor third','#f3a6e2'],['5 · Perfect fifth','#8dbbff']].forEach(([label,color])=>{const s=document.createElement('span'),i=document.createElement('i');i.className='swatch';i.style.setProperty('--c',color);s.append(i,document.createTextNode(label));el('legend').append(s);});
+document.querySelectorAll('.level').forEach(b=>b.addEventListener('click',()=>switchLevel(+b.dataset.level)));
+el('sightNext').addEventListener('click',()=>sightQuestion());
+el('next').addEventListener('click',()=>{question();if(window.matchMedia('(max-width:1200px)').matches)document.querySelector('.neckscroll').scrollIntoView({block:'nearest'});el('answers').firstElementChild.focus({preventScroll:true});});
+function stopScale(){
+ clearTimeout(scaleTimer);scaleTimer=null;
+ if(scalePlaying){activeSources.forEach(src=>{try{src.stop();}catch(e){}});if(fallbackAudio)fallbackAudio.pause();}
+ scalePlaying=false;scaleActive=null;
+ [...el('scaleNotes').children].forEach(c=>c.classList.remove('playing'));
+ if(el('scalePlay'))el('scalePlay').textContent=level===5?'Play mode':'Play scale';
+}
+function updateTuning(count){
+ stopScale();strings=tunings[count];selected=null;target=null;
+ document.querySelectorAll('[data-strings]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.strings===count)));
+ el('stringGuide').textContent=strings.map(s=>s.name).join(' · ')+' from top to bottom';
+ el('tuningHint').textContent='Standard tuning · '+[...strings].reverse().map(s=>pitch(s.midi)).join(' ')+' · Sharps are used for note names';
+ build();switchLevel(level);
+}
+function setRange(frets){
+ if(maxFrets===frets)return;
+ maxFrets=frets;selected=null;target=null;answered=false;
+ el('oneOctave').setAttribute('aria-pressed',String(frets===12));
+ el('twoOctaves').setAttribute('aria-pressed',String(frets===24));
+ stopScale();
+ document.querySelector('.neck').classList.toggle('short',frets===12);
+ document.querySelector('.neckscroll').scrollLeft=0;
+ build();
+ if(level===2)question();else switchLevel(level);
+}
+document.querySelectorAll('[data-strings]').forEach(b=>b.addEventListener('click',()=>updateTuning(+b.dataset.strings)));
+document.querySelectorAll('[data-scale]').forEach(b=>b.addEventListener('click',()=>{
+ scaleType=b.dataset.scale;
+ document.querySelectorAll('[data-scale]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ if(level===4&&selected)startScale();
+}));
+function selectModeRoot(autoplay=true){
+ const candidates=cells.filter(c=>c.m%12===modeRoot);
+ // Prefer a comfortable low-neck starting position with an available ascending route.
+ candidates.sort((a,b)=>Math.abs(a.f-4)-Math.abs(b.f-4)||a.m-b.m);
+ selected=candidates.find(c=>findFingering(c.m,c,modes[modeIndex].steps,cells))||candidates[0]||null;
+ el('modeRoot').value=String(modeRoot);
+ if(!selected)return;
+ describe(selected);
+ if(autoplay)startScale();
+ else {scaleSequence=findFingering(selected.m,selected,modes[modeIndex].steps,cells)||[];showModePreview();}
+}
+function showModePreview(){
+ const pattern=modes[modeIndex],chips=el('scaleNotes');chips.replaceChildren();
+ const spelled=spellScale(selected.m,pattern.steps);
+ scaleSequence.forEach((c,i)=>{
+  const chip=document.createElement('span'),name=document.createElement('b'),pos=document.createElement('small');
+  name.textContent=pattern.degrees[i]+' · '+spelled[i];pos.textContent=strings[c.s].name+' · '+(c.f?'fret '+c.f:'open');
+  chip.append(name,pos);chips.append(chip);
+ });
+ el('scalePlay').disabled=!scaleSequence.length;el('scalePlay').textContent='Play mode';
+ el('scaleStatus').textContent=noteName(selected.m)+' '+pattern.name+' · '+(pattern.alias||'Mode '+(modeIndex+1))+' · Up to 3 notes per string';
+ render();
+}
+names.forEach((name,i)=>{const option=document.createElement('option');option.value=i;option.textContent=name;el('modeRoot').append(option);});
+modes.forEach((mode,i)=>{
+ const b=document.createElement('button');b.textContent=mode.name+(mode.alias?' ('+mode.alias+')':'');
+ b.dataset.mode=i;b.setAttribute('aria-pressed',String(i===modeIndex));
+ b.addEventListener('click',()=>{
+  modeIndex=i;document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  selectModeRoot();
+ });el('modeChoices').append(b);
+});
+el('modeRoot').addEventListener('change',()=>{modeRoot=+el('modeRoot').value;selectModeRoot();});
+el('oneOctave').addEventListener('click',()=>setRange(12));
+el('twoOctaves').addEventListener('click',()=>setRange(24));
+el('reset').addEventListener('click',()=>{correct=total=streak=0;el('score').textContent='0 / 0';el('streak').textContent='0';question();});
+el('replay').addEventListener('click',()=>{if(selected)play(selected.m);else if(target&&answered)play(target.m);});
+el('zoom').addEventListener('click',()=>{
+ const neck=document.querySelector('.neck'),large=neck.classList.toggle('large');
+ el('zoom').textContent=large?'Fit full neck':'Larger frets';el('zoom').setAttribute('aria-pressed',String(large));
+ if(!large)document.querySelector('.neckscroll').scrollLeft=0;
+});
+el('testSound').addEventListener('click',()=>play(40,true));
+el('sound').addEventListener('click',()=>{muted=!muted;if(muted){activeSources.forEach(src=>{try{src.stop();}catch(e){}});if(fallbackAudio)fallbackAudio.pause();}el('audioStatus').textContent=muted?'Sound muted.':'';el('sound').textContent=muted?'Sound off':'◖)) Sound on';el('sound').setAttribute('aria-pressed',String(!muted));});
+build();render();
+if(window.matchMedia('(max-width:700px)').matches)el('zoom').click();
+</script></body></html>
