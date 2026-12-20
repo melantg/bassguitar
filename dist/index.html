@@ -166,7 +166,7 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
 </div>
 <div id="sightArea" class="sightArea" hidden>
  <svg id="staff" viewBox="0 0 270 124" role="img" aria-label="Bass clef exercise"></svg>
- <div class="sightInfo"><strong>Find the written note</strong><p>Bass guitar music sounds one octave below the written pitch.</p>
+ <div class="sightInfo"><strong>Find the written note</strong><p>Bass guitar sounds an octave below written pitch. Octave markings keep high and low notes readable.</p>
  <p id="sightFeedback" role="status" aria-live="polite"></p>
  <button id="sightNext" class="nextprimary" hidden>Next note</button></div>
 </div>
@@ -212,6 +212,7 @@ const scalePatterns={
  minor:{name:'Natural minor',steps:[0,2,3,5,7,8,10,12],degrees:['1','2','♭3','4','5','♭6','♭7','8']},
  majorPent:{name:'Major pentatonic',steps:[0,2,4,7,9,12],degrees:['1','2','3','5','6','8']},
  minorPent:{name:'Minor pentatonic',steps:[0,3,5,7,10,12],degrees:['1','♭3','4','5','♭7','8']},
+ blues:{name:'Blues',steps:[0,3,5,6,7,10,12],degrees:['1','♭3','4','♭5','5','♭7','8']},
  harmonic:{name:'Harmonic minor',steps:[0,2,3,5,7,8,11,12],degrees:['1','2','♭3','4','5','♭6','7','8']},
  melodic:{name:'Melodic minor (ascending)',steps:[0,2,3,5,7,9,11,12],degrees:['1','2','♭3','4','5','6','7','8']},
  whole:{name:'Whole tone',steps:[0,2,4,6,8,10,12],degrees:['1','2','3','♯4','♯5','♯6','8']}
@@ -236,8 +237,11 @@ let sightTarget=null,sightSolved=false,sightWrong=null;
 // Standard bass guitar notation is one octave above the sounding pitch.
 function drawStaff(m){
  const written=m+12,letter=noteName(m)[0],octave=Math.floor(written/12)-1;
- const degree=octave*7+'CDEFGAB'.indexOf(letter);
- const y=84-(degree-(2*7+4))*6;
+ const staffY=oct=>84-(oct*7+'CDEFGAB'.indexOf(letter)-(2*7+4))*6;
+ let displayOctave=octave,octaveShift=0;
+ while(staffY(displayOctave)<24){displayOctave--;octaveShift++;}
+ while(staffY(displayOctave)>96){displayOctave++;octaveShift--;}
+ const y=staffY(displayOctave);
  const ns='http://www.w3.org/2000/svg',svg=el('staff');svg.replaceChildren();
  function shape(tag,attrs,text){
   const node=document.createElementNS(ns,tag);
@@ -249,6 +253,12 @@ function drawStaff(m){
  shape('path',{d:'M29 49 C24 41 31 34 40 35 C55 35 60 48 54 60 C49 71 37 79 25 83 C36 75 46 65 48 54 C50 45 45 39 38 39 C33 39 30 42 29 45 C35 42 40 46 39 51 C38 57 30 58 27 53 Z',fill:'currentColor'});
  shape('circle',{cx:62,cy:42,r:3,fill:'currentColor'});shape('circle',{cx:62,cy:54,r:3,fill:'currentColor'});
  const x=147;
+ if(octaveShift){
+  const above=octaveShift>0,amount=Math.abs(octaveShift);
+  const label=amount===1?(above?'8va':'8vb'):(above?'15ma':'15mb');
+  shape('text',{x:136,y:above?15:116,'font-size':12,'font-style':'italic','font-weight':700,fill:'currentColor'},label);
+  shape('path',{d:above?'M165 12 H231 V19':'M165 113 H231 V106',stroke:'currentColor','stroke-width':1.2,'stroke-dasharray':'4 3',fill:'none'});
+ }
  for(let line=96;line<=y;line+=12)shape('line',{x1:x-15,x2:x+15,y1:line,y2:line,stroke:'currentColor','stroke-width':1.7});
  for(let line=24;line>=y;line-=12)shape('line',{x1:x-15,x2:x+15,y1:line,y2:line,stroke:'currentColor','stroke-width':1.7});
  if(noteName(m).includes('♯')){
@@ -258,11 +268,13 @@ function drawStaff(m){
  shape('ellipse',{cx:x,cy:y,rx:9,ry:6,transform:'rotate(-18 '+x+' '+y+')',fill:'currentColor'});
  const down=y<=60;
  shape('line',{x1:x+(down?-8:8),x2:x+(down?-8:8),y1:y,y2:y+(down?32:-32),stroke:'currentColor','stroke-width':2});
- svg.setAttribute('aria-label','Bass clef, written '+noteName(m)+octave);
+ svg.setAttribute('aria-label','Bass clef, written '+noteName(m)+octave+(octaveShift?' with octave marking':''));
 }
 function sightQuestion(){
  sightSolved=false;sightWrong=null;selected=null;
- const pitches=[...new Set(cells.map(c=>c.m))].filter(m=>m>=28&&m<=48&&new Set(cells.filter(c=>c.m===m).map(c=>c.s)).size>=2);
+ // Use every playable pitch in the current tuning and fret range, including
+ // positions above fret 12 and pitches with only one available location.
+ const pitches=[...new Set(cells.map(c=>c.m))];
  const pool=pitches.filter(m=>m!==sightTarget);
  sightTarget=pool[Math.floor(Math.random()*pool.length)]??pitches[0];
  drawStaff(sightTarget);
@@ -471,7 +483,7 @@ function scaleRoute(rootCell,pattern){
  sequence=findFingering(rootCell.m,rootCell,descending,cells,true,-1,true);
  return sequence?{sequence,descending:true}:null;
 }
-function startScale(){
+function startScale(autoplay=true){
  if(!selected)return;
  stopScale();
  const pattern=level===5?modes[modeIndex]:scalePatterns[scaleType];
@@ -490,9 +502,11 @@ function startScale(){
   name.textContent=degree+' · '+spelled[i];pos.textContent=strings[c.s].name+' · '+(c.f?'fret '+c.f:'open');
   chip.append(name,pos);chip.title='Step '+(i+1)+': '+pos.textContent;chips.append(chip);
  });
- el('scalePlay').disabled=false;scalePlaying=true;el('scalePlay').textContent=level===5?'Stop mode':'Stop scale';
- el('scaleStatus').textContent=noteName(selected.m)+' '+(level===5?pattern.name:pattern.name)+
+ el('scalePlay').disabled=false;el('scalePlay').textContent=level===5?'Play mode':'Play scale';
+ el('scaleStatus').textContent=noteName(selected.m)+' '+pattern.name+
   ' · '+(scaleDescending?'Descending':'Ascending')+' · Up to 3 notes per string';
+ if(!autoplay){render();return;}
+ scalePlaying=true;el('scalePlay').textContent=level===5?'Stop mode':'Stop scale';
  function step(i){
   if(!scalePlaying||(level!==4&&level!==5))return;
   if(i>=scaleSequence.length){stopScale();render();return;}
@@ -517,7 +531,7 @@ function updateTriadLegend(){
  el('legend').replaceChildren();
  entries.forEach(([label,color])=>{const s=document.createElement('span'),i=document.createElement('i');i.className='swatch';i.style.setProperty('--c',color);s.append(i,document.createTextNode(label));el('legend').append(s);});
 }
-function startTriad(){
+function startTriad(autoplay=true){
  if(!selected)return;
  stopTriad();
  const pattern=triadPatterns[triadType],lowest=Math.min(...cells.map(c=>c.m));
@@ -537,7 +551,9 @@ function startTriad(){
  const first=sequence[0],moved=first.s!==selected.s||first.f!==selected.f;
  el('triadStatus').textContent=noteName(selected.m)+' '+triadType+' triad'+(moved?' · Start on '+strings[first.s].name+' string, '+(first.f?'fret '+first.f:'open')+(root!==selected.m?' ('+pitch(root)+')':''):'');
  el('noteDetail').textContent='Root '+namesForTriad[0]+' · '+(triadType==='major'?'Major':'Minor')+' 3rd '+namesForTriad[1]+' · Perfect 5th '+namesForTriad[2]+' · Octave '+namesForTriad[3];
- el('triadPlay').disabled=false;triadPlaying=true;el('triadPlay').textContent='Stop triad';
+ el('triadPlay').disabled=false;el('triadPlay').textContent='Play triad';
+ if(!autoplay){render();return;}
+ triadPlaying=true;el('triadPlay').textContent='Stop triad';
  function step(i){
   if(!triadPlaying||level!==3)return;
   if(i>=sequence.length){stopTriad();render();return;}
@@ -616,16 +632,47 @@ function updateTuning(count){
  el('tuningHint').textContent='Standard tuning · '+[...strings].reverse().map(s=>pitch(s.midi)).join(' ')+' · Sharps are used for note names';
  build();switchLevel(level);
 }
+// Resolve old positions to the newly built fretboard. Keep the exact position
+// when expanding, and use the same pitch or note name if it was removed.
+function remapPosition(old,allowAlternative=true){
+ if(!old)return null;
+ const exact=cells.find(c=>c.s===old.s&&c.f===old.f);
+ if(exact)return exact;
+ if(!allowAlternative)return null;
+ const samePitch=cells.filter(c=>c.m===old.m);
+ const candidates=samePitch.length?samePitch:cells.filter(c=>c.m%12===old.m%12);
+ return candidates.sort((a,b)=>positionDistance(a,old)-positionDistance(b,old))[0]||null;
+}
 function setRange(frets){
  if(maxFrets===frets)return;
- maxFrets=frets;modeAnchor=null;selected=null;target=null;answered=false;
+ const oldSelected=selected,oldTarget=target,oldAnchor=modeAnchor;
+ maxFrets=frets;
  el('oneOctave').setAttribute('aria-pressed',String(frets===12));
  el('twoOctaves').setAttribute('aria-pressed',String(frets===24));
- stopScale();
+ stopScale();stopTriad();scaleSequence=[];triadSequence=[];
  document.querySelector('.neck').classList.toggle('short',frets===12);
  document.querySelector('.neckscroll').scrollLeft=0;
  build();
- if(level===2)question();else switchLevel(level);
+ selected=remapPosition(oldSelected);
+ modeAnchor=remapPosition(oldAnchor);
+ target=remapPosition(oldTarget,false);
+ if(level===2){if(!target)question();else render();return;}
+ if(level===6){
+  if(!cells.some(c=>c.m===sightTarget)||(sightSolved&&!selected)){sightQuestion();return;}
+  if(sightSolved){
+   const count=cells.filter(c=>c.m===sightTarget).length;
+   el('sightFeedback').textContent='Correct! '+pitch(sightTarget)+' sounds here in '+count+' positions. All are highlighted in green.';
+   describe(selected);
+  }
+  render();return;
+ }
+ if(level===5&&modeAnchor){selectModeRoot(false);return;}
+ if(selected){
+  describe(selected);
+  if(level===4){startScale(false);return;}
+  if(level===3){startTriad(false);return;}
+ }
+ render();
 }
 document.querySelectorAll('[data-strings]').forEach(b=>b.addEventListener('click',()=>updateTuning(+b.dataset.strings)));
 
