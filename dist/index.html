@@ -127,6 +127,8 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
 .modeChoices button{font-size:14px;font-weight:700}
 .modeChoices button[aria-pressed=true]{background:#24443b;color:var(--mint);border-color:var(--mint)}
 .cell.mode-route .mark{box-shadow:0 0 0 2px #68edc2,0 2px 7px #0008}
+.cell.mode-route.scale-playing .mark{box-shadow:0 0 12px #ffd075}
+.cell.scaleDegree .openname,.cell.root .openname{visibility:hidden}
 @media(max-width:700px){.levels{grid-template-columns:repeat(6,minmax(0,1fr))}.level{min-width:0}.level strong{font-size:11px}.modeControls{padding:6px 10px}}
  .sightArea{display:flex;align-items:center;gap:16px;margin:0 16px 8px;padding:4px 12px;background:#111820;border:1px solid var(--line);border-radius:12px}
  #staff{width:240px;max-width:48%;height:auto;flex-shrink:0;color:#17202a;background:#f4efe4;border-radius:8px}
@@ -146,10 +148,10 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
 <nav class="levels" aria-label="Practice levels">
 <button class="level active" data-level="1" aria-current="step"><span class="num">1</span><span><strong>Explore</strong><small>Find and hear notes</small></span></button>
 <button class="level" data-level="2"><span class="num">2</span><span><strong>Note quiz</strong><small>Name the highlighted note</small></span></button>
-<button class="level" data-level="3"><span class="num">3</span><span><strong>Intervals</strong><small>Map thirds and fifths</small></span></button>
-<button class="level" data-level="4"><span class="num">4</span><span><strong>Scales</strong><small>Hear a scale in order</small></span></button>
-<button class="level" data-level="5"><span class="num">5</span><span><strong>Modes</strong><small>Explore seven modes</small></span></button>
-<button class="level" data-level="6"><span class="num">6</span><span><strong>Sight reading</strong><small>Read the bass staff</small></span></button>
+<button class="level" data-level="6"><span class="num">3</span><span><strong>Sight reading</strong><small>Read the bass staff</small></span></button>
+<button class="level" data-level="3"><span class="num">4</span><span><strong>Intervals</strong><small>Map thirds and fifths</small></span></button>
+<button class="level" data-level="4"><span class="num">5</span><span><strong>Scales</strong><small>Hear a scale in order</small></span></button>
+<button class="level" data-level="5"><span class="num">6</span><span><strong>Modes</strong><small>Explore seven modes</small></span></button>
 </nav>
 <section class="panel"><div class="panelhead"><div><div class="eyebrow" id="levelLabel">Level 1 · Explore</div><h2 id="instruction">Tap a string to hear a note</h2><p id="description">Choose any position between the frets. The open strings are at the left.</p></div><div class="viewtools"><div class="segment" role="group" aria-label="Bass strings"><button data-strings="4" aria-pressed="true">4 strings</button><button data-strings="5" aria-pressed="false">5 strings</button><button data-strings="6" aria-pressed="false">6 strings</button></div>
 <div class="segment" role="group" aria-label="Fret count"><button id="oneOctave" aria-pressed="true">12 frets</button><button id="twoOctaves" aria-pressed="false">24 frets</button></div>
@@ -373,8 +375,13 @@ function render(){
   else{
    c.b.setAttribute('aria-label',strings[c.s].name+' string, '+(c.f?'fret '+c.f:'open')+', '+pitch(c.m));
    if(level===5&&selected){
-    const i=scaleSequence.indexOf(c);
-    if(i>=0){mark(c,modes[modeIndex].degrees[scaleDescending?(i===0?0:i===scaleSequence.length-1?modes[modeIndex].degrees.length-1:modes[modeIndex].degrees.length-1-i):i],i===0||i===scaleSequence.length-1?'root':'scaleDegree');c.b.classList.add('mode-route');}
+    const pattern=modes[modeIndex],distance=((c.m-selected.m)%12+12)%12;
+    const degreeIndex=pattern.steps.indexOf(distance),routeIndex=scaleSequence.indexOf(c);
+    if(degreeIndex>=0){
+     const label=routeIndex===scaleSequence.length-1&&routeIndex>=0?'8':pattern.degrees[degreeIndex];
+     mark(c,label,degreeIndex===0?'root':'scaleDegree');
+    }
+    if(routeIndex>=0)c.b.classList.add('mode-route');
     if(modeApproach==='relative'&&c===modeAnchor)c.b.classList.add('anchor');
     if(scaleActive===c)c.b.classList.add('scale-playing');
    }else if(level===4&&selected){
@@ -571,7 +578,7 @@ function switchLevel(n){
  stopScale();stopTriad();triadSequence=[];level=n;selected=null;target=null;answered=false;el('celebration').hidden=true;clearTimeout(celebrationTimer);
  el('playarea').classList.toggle('quizmode',n===2);el('quizrail').hidden=n!==2;
  document.querySelectorAll('.level').forEach(b=>{const on=+b.dataset.level===n;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
- el('levelLabel').textContent=['','Level 1 · Explore','Level 2 · Note quiz','Level 3 · Intervals','Level 4 · Scales','Level 5 · Modes','Level 6 · Sight reading'][n];
+ el('levelLabel').textContent=['','Level 1 · Explore','Level 2 · Note quiz','Level 4 · Intervals','Level 5 · Scales','Level 6 · Modes','Level 3 · Sight reading'][n];
  el('instruction').textContent=['','Tap a string to hear a note','What note is highlighted?','Explore intervals from a root','Explore a scale from a root','Explore the seven modes','Find the note on the bass'][n];
  el('description').textContent=['','Choose any position between the frets. The open strings are at the left.','Identify the gold marker using the 12 note buttons.','Tap a root to hear the root, third, fifth and octave.','Tap a root to map and hear its scale.','Choose a root and mode, or tap the neck to change the root.','Read the note on the staff and tap its position on the neck.'][n];
  el('triadType').hidden=n!==3;
