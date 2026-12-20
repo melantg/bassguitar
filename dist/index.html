@@ -136,6 +136,10 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
  .cell.sight-wrong{background:#e56d7166}
  @media(min-width:701px){.levels{grid-template-columns:repeat(6,minmax(0,1fr))}}
  @media(max-width:700px){.levels{grid-template-columns:repeat(3,minmax(0,1fr))}.sightArea{margin:0 8px 6px;gap:8px;padding:6px}}
+ .selectControl,.modeControls label{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700}
+ .selectControl select,.modeControls select{font:inherit;color:var(--text);border:1px solid #465361;background:#26323e;border-radius:9px;padding:7px 10px}
+ .modeHelp{flex-basis:100%;color:var(--muted);font-size:13px}
+ .cell.anchor .mark{outline:2px dashed var(--gold);outline-offset:2px}
 </style></head><body><main>
 <header><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 10v4M8 5v14M13 2v20M18 7v10M22 10v4"/></svg></span> Bass Notes Studio</div><div class="soundtools"><button class="secondary" id="testSound">Test sound</button><button class="sound" id="sound" aria-pressed="true">◖)) Sound on</button></div></header>
 <div id="audioStatus" role="status"></div><h1>Learn the bass neck</h1><p class="subtitle">Explore notes, test your ears and learn intervals.</p>
@@ -150,9 +154,12 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
 <section class="panel"><div class="panelhead"><div><div class="eyebrow" id="levelLabel">Level 1 · Explore</div><h2 id="instruction">Tap a string to hear a note</h2><p id="description">Choose any position between the frets. The open strings are at the left.</p></div><div class="viewtools"><div class="segment" role="group" aria-label="Bass strings"><button data-strings="4" aria-pressed="true">4 strings</button><button data-strings="5" aria-pressed="false">5 strings</button><button data-strings="6" aria-pressed="false">6 strings</button></div>
 <div class="segment" role="group" aria-label="Fret count"><button id="oneOctave" aria-pressed="true">12 frets</button><button id="twoOctaves" aria-pressed="false">24 frets</button></div>
 <div class="segment" id="triadType" role="group" aria-label="Triad type" hidden><button data-triad="major" aria-pressed="true">Major</button><button data-triad="minor" aria-pressed="false">Minor</button></div>
-<div class="segment" id="scaleType" role="group" aria-label="Scale type" hidden><button data-scale="major" aria-pressed="true">Major</button><button data-scale="minor" aria-pressed="false">Minor</button></div><button class="secondary" id="zoom" aria-pressed="false">Larger frets</button></div></div>
+<label id="scaleType" class="selectControl" hidden>Scale
+<select id="scaleSelect" aria-label="Scale type"></select></label><button class="secondary" id="zoom" aria-pressed="false">Larger frets</button></div></div>
 <div id="modeControls" class="modeControls" hidden>
 <label>Root note <select id="modeRoot" aria-label="Mode root note"></select></label>
+<label>Mode approach <select id="modeApproach"><option value="parallel">Same root</option><option value="relative">Parent major scale</option></select></label>
+<p id="modeHelp" class="modeHelp"></p>
 <div id="modeChoices" class="modeChoices" role="group" aria-label="Choose a mode"></div>
 </div>
 <div id="sightArea" class="sightArea" hidden>
@@ -198,7 +205,15 @@ const tunings={
 let strings=tunings[4],scaleType='major',scaleActive=null,scaleTimer=null,scalePlaying=false,scaleSequence=[];
 let triadType='major',triadSequence=[],triadActive=null,triadTimer=null,triadPlaying=false;
 const triadPatterns={major:{steps:[0,4,7,12],labels:['R','3','5','8']},minor:{steps:[0,3,7,12],labels:['R','3m','5','8']}};
-const scalePatterns={major:{steps:[0,2,4,5,7,9,11,12],degrees:['1','2','3','4','5','6','7','8']},minor:{steps:[0,2,3,5,7,8,10,12],degrees:['1','2','♭3','4','5','♭6','♭7','8']}};
+const scalePatterns={
+ major:{name:'Major',steps:[0,2,4,5,7,9,11,12],degrees:['1','2','3','4','5','6','7','8']},
+ minor:{name:'Natural minor',steps:[0,2,3,5,7,8,10,12],degrees:['1','2','♭3','4','5','♭6','♭7','8']},
+ majorPent:{name:'Major pentatonic',steps:[0,2,4,7,9,12],degrees:['1','2','3','5','6','8']},
+ minorPent:{name:'Minor pentatonic',steps:[0,3,5,7,10,12],degrees:['1','♭3','4','5','♭7','8']},
+ harmonic:{name:'Harmonic minor',steps:[0,2,3,5,7,8,11,12],degrees:['1','2','♭3','4','5','♭6','7','8']},
+ melodic:{name:'Melodic minor (ascending)',steps:[0,2,3,5,7,9,11,12],degrees:['1','2','♭3','4','5','6','7','8']},
+ whole:{name:'Whole tone',steps:[0,2,4,6,8,10,12],degrees:['1','2','3','♯4','♯5','♯6','8']}
+};
 const modes=[
  {name:'Ionian',alias:'Major',steps:[0,2,4,5,7,9,11,12],degrees:['1','2','3','4','5','6','7','8']},
  {name:'Dorian',steps:[0,2,3,5,7,9,10,12],degrees:['1','2','♭3','4','5','6','♭7','8']},
@@ -208,7 +223,8 @@ const modes=[
  {name:'Aeolian',alias:'Natural minor',steps:[0,2,3,5,7,8,10,12],degrees:['1','2','♭3','4','5','♭6','♭7','8']},
  {name:'Locrian',steps:[0,1,3,5,6,8,10,12],degrees:['1','♭2','♭3','4','♭5','♭6','♭7','8']}
 ];
-let modeIndex=0,modeRoot=0;
+let modeIndex=0,modeRoot=0,modeApproach="parallel",modeAnchor=null,scaleDescending=false;
+const modeOffsets=[0,2,4,5,7,9,11];
 const el=id=>document.getElementById(id);
 let maxFrets=12,level=1,selected=null,target=null,correct=0,total=0,streak=0,answered=false,muted=false,audioContext;
 const noteName=m=>names[(m%12+12)%12];
@@ -334,9 +350,10 @@ function build(){
    const m=strings[s].midi+f,b=document.createElement('button');
    b.className='cell';b.style.setProperty('--wire',(2+s*.95)+'px');
    b.setAttribute('aria-label',strings[s].name+' string, '+(f?'fret '+f:'open') );
-   b.addEventListener('click',()=>choose({s,f,m}));
+   const cell={s,f,m,b};
+   b.addEventListener('click',()=>choose(cell));
    if(f===0){const label=document.createElement('span');label.className='openname';label.textContent=strings[s].name;b.append(label);}
-   col.append(b);cells.push({s,f,m,b});
+   col.append(b);cells.push(cell);
   }
   el('board').append(col);
   const lab=document.createElement('span');lab.textContent=f===0?'Open':f;el('fretlabels').append(lab);
@@ -357,11 +374,12 @@ function render(){
    c.b.setAttribute('aria-label',strings[c.s].name+' string, '+(c.f?'fret '+c.f:'open')+', '+pitch(c.m));
    if(level===5&&selected){
     const i=scaleSequence.indexOf(c);
-    if(i>=0){mark(c,modes[modeIndex].degrees[i],i===0||i===7?'root':'scaleDegree');c.b.classList.add('mode-route');}
+    if(i>=0){mark(c,modes[modeIndex].degrees[scaleDescending?(i===0?0:i===scaleSequence.length-1?modes[modeIndex].degrees.length-1:modes[modeIndex].degrees.length-1-i):i],i===0||i===scaleSequence.length-1?'root':'scaleDegree');c.b.classList.add('mode-route');}
+    if(modeApproach==='relative'&&c===modeAnchor)c.b.classList.add('anchor');
     if(scaleActive===c)c.b.classList.add('scale-playing');
    }else if(level===4&&selected){
     const d=(c.m-selected.m+120)%12,pattern=scalePatterns[scaleType],i=pattern.steps.indexOf(d);
-    if(i>=0)mark(c,scaleActive&&c.s===scaleActive.s&&c.f===scaleActive.f&&scaleSequence[7]===scaleActive?'8':pattern.degrees[i],i===0?'root':'scaleDegree');
+    if(i>=0)mark(c,scaleSequence[scaleSequence.length-1]===c?'8':pattern.degrees[i],i===0?'root':'scaleDegree');
     if(scaleSequence.includes(c))c.b.classList.add('scale-route');
     if(scaleActive&&c.s===scaleActive.s&&c.f===scaleActive.f)c.b.classList.add('scale-playing');
    }else if(level===3&&selected){
@@ -381,22 +399,22 @@ function choose(c){
  if(level===6){sightAnswer(c);return;}
  if(level===2){if(target&&c.s===target.s&&c.f===target.f)play(c.m);return;}
  selected=c;describe(c);
- if(level===5){modeRoot=c.m%12;el('modeRoot').value=String(modeRoot);startScale();return;}
+ if(level===5){modeAnchor=c;modeRoot=c.m%12;el('modeRoot').value=String(modeRoot);selectModeRoot();return;}
  if(level===4){startScale();return;}
  if(level===3){startTriad();return;}
  play(c.m);render();
 
 }
-function spellScale(root,steps){
+function spellScale(root,steps,degrees=null){
  const letters='CDEFGAB',natural=[0,2,4,5,7,9,11],start=letters.indexOf(noteName(root)[0]);
  return steps.map((step,i)=>{
-  const index=(start+i)%7,pc=(root+step)%12;
+  const index=(start+(degrees?parseInt(degrees[i].replace(/[^0-9]/g,''))-1:i))%7,pc=(root+step)%12;
   const accidental=((pc-natural[index]+18)%12)-6;
   return letters[index]+(accidental>0?'♯'.repeat(accidental):'♭'.repeat(-accidental));
  });
 }
 // Find an ascending octave on adjacent strings, with at most three notes per string.
-function findFingering(root,preferred,steps,positions){
+function findFingering(root,preferred,steps,positions,forceStart=false,direction=1,relaxed=false){
  const byPitch=new Map();
  positions.forEach(c=>{if(!byPitch.has(c.m))byPitch.set(c.m,[]);byPitch.get(c.m).push(c);});
  const options=steps.map(step=>byPitch.get(root+step)||[]);
@@ -413,48 +431,66 @@ function findFingering(root,preferred,steps,positions){
     const a=path[j-1],b=path[j];
     score+=Math.abs(a.f-b.f)*.8;
     if(a.s!==b.s)score+=3;
+    if((a.s-b.s)*direction<0)score+=18;
    }
    if(score<bestScore){bestScore=score;best=path.slice();}
    return;
   }
   for(const c of options[i]){
+   if(i===0&&forceStart&&c!==preferred)continue;
    const prev=path[i-1];
    if(prev){
-    const change=prev.s-c.s;
-    if(change<0||change>1||(change===0&&(runCount>=3||c.f<=prev.f)))continue;
+    const change=(prev.s-c.s)*direction;
+    if((relaxed?Math.abs(change)>1:change<0||change>1)||(change===0&&(runCount>=3||(c.f-prev.f)*direction<=0)))continue;
+    if(relaxed&&path.filter(p=>p.s===c.s).length>=3)continue;
    }
    path.push(c);visit(path,prev&&prev.s===c.s?runCount+1:1);path.pop();
   }
  }
  visit([],0);return best;
 }
+// Keep the chosen position as the first note. Near the top of the neck,
+// a descending octave keeps the same starting position whenever possible.
+function scaleRoute(rootCell,pattern){
+ const ascending=pattern.steps;
+ let sequence=findFingering(rootCell.m,rootCell,ascending,cells,true,1);
+ if(sequence)return {sequence,descending:false};
+ const descending=ascending.slice(0,-1).reverse().map(n=>n-12);
+ descending.unshift(0);
+ sequence=findFingering(rootCell.m,rootCell,descending,cells,true,-1);
+ if(sequence)return {sequence,descending:true};
+ sequence=findFingering(rootCell.m,rootCell,ascending,cells,true,1,true);
+ if(sequence)return {sequence,descending:false};
+ sequence=findFingering(rootCell.m,rootCell,descending,cells,true,-1,true);
+ return sequence?{sequence,descending:true}:null;
+}
 function startScale(){
  if(!selected)return;
  stopScale();
- const pattern=level===5?modes[modeIndex]:scalePatterns[scaleType],lowest=Math.min(...cells.map(c=>c.m));
- let root=selected.m,sequence=null;
- while(root>=lowest&&!sequence){sequence=findFingering(root,selected,pattern.steps,cells);if(!sequence)root-=12;}
- if(!sequence){
-  scaleSequence=[];render();el('scaleStatus').textContent='No ascending fingering fits this range.';return;
+ const pattern=level===5?modes[modeIndex]:scalePatterns[scaleType];
+ const route=scaleRoute(selected,pattern);
+ if(!route){
+  scaleSequence=[];el('scaleNotes').replaceChildren();el('scalePlay').disabled=true;
+  render();el('scaleStatus').textContent='No three-notes-per-string octave fits from this position. Choose a lower or higher root position.';return;
  }
- scaleSequence=sequence;
+ scaleSequence=route.sequence;scaleDescending=route.descending;
  const chips=el('scaleNotes');chips.replaceChildren();
- const spelled=spellScale(root,pattern.steps);
- sequence.forEach((c,i)=>{
+ const ascendingNames=spellScale(selected.m,pattern.steps,pattern.degrees);
+ const spelled=scaleDescending?[ascendingNames[0],...ascendingNames.slice(1,-1).reverse(),ascendingNames[0]]:ascendingNames;
+ scaleSequence.forEach((c,i)=>{
   const chip=document.createElement('span'),name=document.createElement('b'),pos=document.createElement('small');
-  name.textContent=level===5?pattern.degrees[i]+' · '+spelled[i]:spelled[i];pos.textContent=strings[c.s].name+' · '+(c.f?'fret '+c.f:'open');
+  const degree=scaleDescending?pattern.degrees[i===0?0:i===scaleSequence.length-1?pattern.degrees.length-1:pattern.degrees.length-1-i]:pattern.degrees[i];
+  name.textContent=degree+' · '+spelled[i];pos.textContent=strings[c.s].name+' · '+(c.f?'fret '+c.f:'open');
   chip.append(name,pos);chip.title='Step '+(i+1)+': '+pos.textContent;chips.append(chip);
  });
  el('scalePlay').disabled=false;scalePlaying=true;el('scalePlay').textContent=level===5?'Stop mode':'Stop scale';
- const first=sequence[0],moved=first.s!==selected.s||first.f!==selected.f;
- el('scaleStatus').textContent=noteName(selected.m)+' '+(level===5?pattern.name:(scaleType==='major'?'major':'natural minor'))+
-  ' · Up to 3 notes per string'+(moved?' · Start on '+strings[first.s].name+' string, '+(first.f?'fret '+first.f:'open')+(root!==selected.m?' ('+pitch(root)+')':''):'');
+ el('scaleStatus').textContent=noteName(selected.m)+' '+(level===5?pattern.name:pattern.name)+
+  ' · '+(scaleDescending?'Descending':'Ascending')+' · Up to 3 notes per string';
  function step(i){
   if(!scalePlaying||(level!==4&&level!==5))return;
-  if(i>=sequence.length){stopScale();render();return;}
-  scaleActive=sequence[i];[...chips.children].forEach((chip,j)=>chip.classList.toggle('playing',i===j));
-  render();play(scaleActive.m);
-  scaleTimer=setTimeout(()=>step(i+1),500);
+  if(i>=scaleSequence.length){stopScale();render();return;}
+  scaleActive=scaleSequence[i];[...chips.children].forEach((chip,j)=>chip.classList.toggle('playing',i===j));
+  render();play(scaleActive.m);scaleTimer=setTimeout(()=>step(i+1),500);
  }
  step(0);
 }
@@ -542,7 +578,7 @@ function switchLevel(n){
  if(n===3){updateTriadLegend();el('triadNotes').replaceChildren();el('triadPlay').disabled=true;el('triadStatus').textContent='Tap a root to hear the triad.';}
  el('scaleType').hidden=n!==4;el('scaleArea').hidden=n!==4&&n!==5;
  el('modeControls').hidden=n!==5;el('sightArea').hidden=n!==6;
- if(n===5){selectModeRoot(false);}
+ if(n===5){modeAnchor=null;selectModeRoot(false);}
  
  if(n===4){el('scaleNotes').replaceChildren();el('scalePlay').disabled=true;el('scaleStatus').textContent='Tap a root to play the scale.';}
  el('quizArea').hidden=n!==2;el('intervalArea').hidden=n!==3;el('legend').hidden=n!==3;
@@ -550,7 +586,7 @@ function switchLevel(n){
  el('note').textContent='—';el('noteTitle').textContent='Ready to explore';el('noteDetail').textContent='Tap a string position above.';el('replay').disabled=true;
  el('sideLabel').textContent=n===6?'Sight-reading tip':n===2?'Quiz practice':n===3?'Interval guide':n===4?'Scale guide':n===5?'Mode guide':'Practice tip';
  el('sideTitle').textContent=n===6?'Look for the same pitch':n===3?'Build your interval map':n===4?'Scale notes':n===5?'Seven sounds, one root':'Start with the open strings';
- el('sideText').textContent=n===6?'Use the bass clef lines G, B, D, F, A from bottom to top. After a correct answer, every matching pitch is highlighted.':n===4?'Tap a root to hear eight notes, using up to three notes per string.':n===5?'Each mode changes the intervals above the same root. The highlighted route uses up to three notes per string.':n===3?'The root, third, fifth and octave play in order, 500 ms apart. Choose Major or Minor to change the third.':'The open strings are at the left. Each fret raises the pitch by one semitone, and fret 12 and 24 mark the octaves.';
+ el('sideText').textContent=n===6?'Use the bass clef lines G, B, D, F, A from bottom to top. After a correct answer, every matching pitch is highlighted.':n===4?'Choose a scale, then tap its root position. Playback uses up to three notes per string.':n===5?'Same root compares modes from one position. Parent major scale starts each mode on its corresponding scale degree.':n===3?'The root, third, fifth and octave play in order, 500 ms apart. Choose Major or Minor to change the third.':'The open strings are at the left. Each fret raises the pitch by one semitone, and fret 12 and 24 mark the octaves.';
  if(n===6)sightQuestion();else if(n===2)question();else render();
 }
 el('quizrail').append(el('quizArea'));
@@ -567,7 +603,7 @@ function stopScale(){
  if(el('scalePlay'))el('scalePlay').textContent=level===5?'Play mode':'Play scale';
 }
 function updateTuning(count){
- stopScale();strings=tunings[count];selected=null;target=null;
+ stopScale();modeAnchor=null;strings=tunings[count];selected=null;target=null;
  document.querySelectorAll('[data-strings]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.strings===count)));
  el('stringGuide').textContent=strings.map(s=>s.name).join(' · ')+' from top to bottom';
  el('tuningHint').textContent='Standard tuning · '+[...strings].reverse().map(s=>pitch(s.midi)).join(' ')+' · Sharps are used for note names';
@@ -575,7 +611,7 @@ function updateTuning(count){
 }
 function setRange(frets){
  if(maxFrets===frets)return;
- maxFrets=frets;selected=null;target=null;answered=false;
+ maxFrets=frets;modeAnchor=null;selected=null;target=null;answered=false;
  el('oneOctave').setAttribute('aria-pressed',String(frets===12));
  el('twoOctaves').setAttribute('aria-pressed',String(frets===24));
  stopScale();
@@ -585,34 +621,55 @@ function setRange(frets){
  if(level===2)question();else switchLevel(level);
 }
 document.querySelectorAll('[data-strings]').forEach(b=>b.addEventListener('click',()=>updateTuning(+b.dataset.strings)));
-document.querySelectorAll('[data-scale]').forEach(b=>b.addEventListener('click',()=>{
- scaleType=b.dataset.scale;
- document.querySelectorAll('[data-scale]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
- if(level===4&&selected)startScale();
-}));
+
+function positionDistance(a,b){
+ return Math.abs(a.s-b.s)*8+Math.abs(a.f-b.f);
+}
 function selectModeRoot(autoplay=true){
  const candidates=cells.filter(c=>c.m%12===modeRoot);
- // Prefer a comfortable low-neck starting position with an available ascending route.
- candidates.sort((a,b)=>Math.abs(a.f-4)-Math.abs(b.f-4)||a.m-b.m);
- selected=candidates.find(c=>findFingering(c.m,c,modes[modeIndex].steps,cells))||candidates[0]||null;
+ if(!modeAnchor||modeAnchor.m%12!==modeRoot||!cells.includes(modeAnchor)){
+  const reference=modeAnchor||{s:Math.max(0,strings.length-2),f:3};
+  candidates.sort((a,b)=>positionDistance(a,reference)-positionDistance(b,reference));
+  modeAnchor=candidates[0]||null;
+ }
  el('modeRoot').value=String(modeRoot);
+ if(!modeAnchor)return;
+ const offset=modeApproach==='relative'?modeOffsets[modeIndex]:0;
+ const desired=modeAnchor.m+offset;
+ const samePitch=cells.filter(c=>c.m===desired);
+ const alternatives=cells.filter(c=>c.m%12===((desired%12)+12)%12);
+ const projected={s:modeAnchor.s,f:modeAnchor.f+offset};
+ const choices=(samePitch.length?samePitch:alternatives).slice().sort((a,b)=>positionDistance(a,projected)-positionDistance(b,projected));
+ selected=choices[0]||null;
  if(!selected)return;
  describe(selected);
- if(autoplay)startScale();
- else {scaleSequence=findFingering(selected.m,selected,modes[modeIndex].steps,cells)||[];showModePreview();}
+ el('modeHelp').textContent=modeApproach==='parallel'
+  ?'Same root: every mode starts at your selected position. Tap the neck to move it.'
+  :'Parent major scale: '+noteName(modeRoot)+' major → '+noteName(selected.m)+' '+modes[modeIndex].name+'. Tap the neck to move the parent root.'+(samePitch.length?'':' Mode root moved down to fit the neck.');
+ const route=scaleRoute(selected,modes[modeIndex]);
+ scaleSequence=route?route.sequence:[];scaleDescending=route?route.descending:false;
+ if(autoplay){startScale();return;}
+ showModePreview();
 }
 function showModePreview(){
  const pattern=modes[modeIndex],chips=el('scaleNotes');chips.replaceChildren();
- const spelled=spellScale(selected.m,pattern.steps);
+ const spelled=spellScale(selected.m,pattern.steps,pattern.degrees);
+ const namesInOrder=scaleDescending?[spelled[0],...spelled.slice(1,-1).reverse(),spelled[0]]:spelled;
  scaleSequence.forEach((c,i)=>{
   const chip=document.createElement('span'),name=document.createElement('b'),pos=document.createElement('small');
-  name.textContent=pattern.degrees[i]+' · '+spelled[i];pos.textContent=strings[c.s].name+' · '+(c.f?'fret '+c.f:'open');
+  name.textContent=(scaleDescending?pattern.degrees[i===0?0:i===scaleSequence.length-1?pattern.degrees.length-1:pattern.degrees.length-1-i]:pattern.degrees[i])+' · '+namesInOrder[i];pos.textContent=strings[c.s].name+' · '+(c.f?'fret '+c.f:'open');
   chip.append(name,pos);chips.append(chip);
  });
  el('scalePlay').disabled=!scaleSequence.length;el('scalePlay').textContent='Play mode';
- el('scaleStatus').textContent=noteName(selected.m)+' '+pattern.name+' · '+(pattern.alias||'Mode '+(modeIndex+1))+' · Up to 3 notes per string';
+ el('scaleStatus').textContent=noteName(selected.m)+' '+pattern.name+' · Up to 3 notes per string';
  render();
 }
+Object.entries(scalePatterns).forEach(([key,pattern])=>{
+ const option=document.createElement('option');option.value=key;option.textContent=pattern.name;el('scaleSelect').append(option);
+});
+el('scaleSelect').addEventListener('change',()=>{
+ scaleType=el('scaleSelect').value;if(level===4&&selected)startScale();
+});
 names.forEach((name,i)=>{const option=document.createElement('option');option.value=i;option.textContent=name;el('modeRoot').append(option);});
 modes.forEach((mode,i)=>{
  const b=document.createElement('button');b.textContent=mode.name+(mode.alias?' ('+mode.alias+')':'');
@@ -623,6 +680,7 @@ modes.forEach((mode,i)=>{
  });el('modeChoices').append(b);
 });
 el('modeRoot').addEventListener('change',()=>{modeRoot=+el('modeRoot').value;selectModeRoot();});
+el('modeApproach').addEventListener('change',()=>{modeApproach=el('modeApproach').value;selectModeRoot();});
 el('oneOctave').addEventListener('click',()=>setRange(12));
 el('twoOctaves').addEventListener('click',()=>setRange(24));
 el('reset').addEventListener('click',()=>{correct=total=streak=0;el('score').textContent='0 / 0';el('streak').textContent='0';question();});
