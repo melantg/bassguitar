@@ -85,7 +85,12 @@ test('note quiz advances automatically and marks each tenth correct answer',()=>
  assert.equal(app.run('answered'),false);
  app.run('correct=9; answer(target.m%12)');
  assert.equal(app.run('groupCelebration'),true);
- assert.equal(timers.at(-1).ms,3200);
+ assert.equal(timers.at(-1).ms,3600);
+ for(const milestone of [20,30,40]){
+  app.run('answered=false;correct='+ (milestone-1) +';answer(target.m%12)');
+  assert.equal(app.run('groupCelebration'),true);
+  assert.equal(timers.at(-1).ms,3600);
+ }
 });
 
 test('leaving the quiz prevents a pending advance',()=>{

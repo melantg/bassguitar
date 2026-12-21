@@ -216,6 +216,20 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
 .oliveparty .celebration{right:auto;top:8px;width:clamp(65px,20%,145px);height:auto;transform:translateX(-50%)}
 .oliveparty svg{display:block;width:100%;height:auto}
 @media(prefers-reduced-motion:reduce){.celebration.run{animation:none}}
+
+.jacoTribute{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,28px);padding:6px 12px;background:#14202aeb;pointer-events:none;animation:tributeFade 3600ms ease both}
+.jacoDrawing{height:min(100%,150px);max-width:36%;flex-shrink:0;overflow:visible;animation:playerGroove .55s ease-in-out infinite alternate}
+.drawLine{stroke-dasharray:1;stroke-dashoffset:0;animation:drawStroke 1s ease-out both}
+.drawBass .drawLine{animation-delay:.35s}
+.musicSparks{animation:sparkNotes .7s ease-in-out infinite alternate}
+.tributeText{display:grid;gap:3px;color:var(--gold);line-height:1.15}
+.tributeText strong{font-size:clamp(18px,3.5vw,36px);letter-spacing:-.035em}
+.tributeText span{font-size:13px;color:var(--text)}
+@keyframes drawStroke{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes playerGroove{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes sparkNotes{from{opacity:.45;transform:translateY(3px)}to{opacity:1;transform:translateY(-3px)}}
+@keyframes tributeFade{0%,100%{opacity:0}8%,88%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.jacoTribute,.jacoDrawing,.drawLine,.musicSparks{animation:none!important;stroke-dashoffset:0}}
 </style></head><body><main>
 <header><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 10v4M8 5v14M13 2v20M18 7v10M22 10v4"/></svg></span> Bass Notes Studio</div><div class="soundtools"><button class="secondary" id="testSound">Test sound</button><button class="sound" id="sound" aria-pressed="true">◖)) Sound on</button></div></header>
 <div id="audioStatus" role="status" aria-live="polite"></div>
@@ -274,7 +288,25 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
 <path d="M65 84 Q76 99 89 82 Q79 110 65 84Z" fill="#34491e" stroke="#405821" stroke-width="1.5"/>
 <path d="M69 85 Q78 91 86 84" fill="none" stroke="#fff3d0" stroke-width="3" stroke-linecap="round"/>
 <path d="M62 110 Q73 119 88 112" fill="none" stroke="#719535" stroke-width="2" stroke-linecap="round"/>
-</g></svg></div><div id="oliveParty" class="oliveparty" aria-hidden="true" hidden></div><div class="neck short"><div class="board" id="board" aria-label="Bass fretboard"></div><div class="fretlabels" id="fretlabels"></div></div></div>
+</g></svg></div><div id="oliveParty" class="oliveparty" aria-hidden="true" hidden></div>
+<div id="jacoTribute" class="jacoTribute" hidden>
+ <svg viewBox="0 0 150 150" aria-hidden="true" class="jacoDrawing">
+  <g fill="none" stroke="#f5f0df" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+   <path pathLength="1" class="drawLine" d="M58 37 Q46 26 57 17 Q69 7 79 19 Q86 31 72 42 Q63 45 58 37Z"/>
+   <path pathLength="1" class="drawLine" d="M56 22 Q43 14 32 22 M54 27 Q39 22 29 30 M53 32 Q39 29 33 36"/>
+   <path pathLength="1" class="drawLine" d="M63 43 Q48 45 43 58 L46 87 Q56 96 73 87 L78 55"/>
+   <path pathLength="1" class="drawLine" d="M48 55 Q35 67 41 82 L57 88 M77 52 Q91 50 102 36"/>
+   <path pathLength="1" class="drawLine" d="M48 88 Q52 109 45 134 L34 139 L55 139 M72 88 Q68 107 81 130 L94 137 L78 137"/>
+   <path pathLength="1" class="drawLine" d="M63 29 h1 M74 28 h1 M63 34 Q69 39 75 33"/>
+  </g>
+  <g class="drawBass" fill="none" stroke="#ffd075" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+   <path pathLength="1" class="drawLine" d="M58 78 Q47 73 48 86 Q48 99 61 98 Q74 97 76 86 L115 30 L109 26 L71 75 Q65 68 62 76Z"/>
+   <path pathLength="1" class="drawLine" d="M108 27 L116 17 L125 22 L117 32 M55 91 L116 24 M60 93 L120 25"/>
+  </g>
+  <g class="musicSparks" fill="#ffd075" font-size="19" font-weight="bold"><text x="15" y="60">♪</text><text x="119" y="64">♫</text></g>
+ </svg>
+ <div class="tributeText" role="status" aria-live="polite"><strong>wow! Jaco would be proud</strong><span id="tributeCount"></span></div>
+</div><div class="neck short"><div class="board" id="board" aria-label="Bass fretboard"></div><div class="fretlabels" id="fretlabels"></div></div></div>
 <aside class="quizrail" id="quizrail" hidden><h3 class="eyebrow">Select a note</h3><p class="quizSwipe">Swipe the answers if needed to see all 12 notes.</p></aside></div>
 <div class="under"><span id="stringGuide">G · D · A · E from top to bottom</span><span class="desktopNeckHint">Use Larger frets for wider touch targets</span><span class="phoneNeckHint">Swipe horizontally to explore the neck</span></div></section>
 <div class="lower"><section class="panel card" aria-live="polite"><div class="eyebrow" id="readLabel">Current note</div><div class="readout"><div class="bigNote" id="note">—</div><div><h3 id="noteTitle">Ready to explore</h3><p id="noteDetail">Tap a string position above.</p></div></div><button class="secondary" id="replay" disabled>Play note again</button><div class="legend" id="legend" hidden></div></section>
@@ -460,12 +492,14 @@ function play(m,report=false){
 function clearCelebration(){
  clearTimeout(celebrationTimer);
  const c=el('celebration');c.hidden=true;c.classList.remove('run');
- const party=el('oliveParty');party.hidden=true;party.replaceChildren();
+ const party=el('oliveParty');party.hidden=true;party.replaceChildren();el('jacoTribute').hidden=true;
 }
 function celebrate(group=false){
  clearCelebration();
- const c=el('celebration'),party=el('oliveParty'),duration=group?3200:2600;
+ const c=el('celebration'),party=el('oliveParty'),duration=group?3600:2600;
  if(group){
+  el('tributeCount').textContent=correct+' correct notes';
+  el('jacoTribute').hidden=false;
   party.hidden=false;
   [12,31,50,69,88].forEach((left,i)=>{
    const copy=c.cloneNode(true);copy.removeAttribute('id');copy.hidden=false;
@@ -734,7 +768,7 @@ function answer(i){
  quizAdvanceTimer=setTimeout(()=>{
   if(level!==2||!answered)return;
   question();
- },right?(correct%10===0?3200:2600):2000);
+ },right?(correct%10===0?3600:2600):2000);
 }
 function switchLevel(n){
  cancelQuizAdvance();clearCelebration();stopScale();stopTriad();triadSequence=[];level=n;selected=null;target=null;answered=false;
