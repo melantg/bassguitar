@@ -209,6 +209,13 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
 #audioHelp{margin:8px 0;color:var(--muted);font-size:14px}
 #audioHelp summary{cursor:pointer}
 #audioHelp audio{display:block;width:min(100%,360px);margin:8px 0}
+
+.celebration.run{animation:olive-finish var(--celebration-time,2600ms) ease-in-out both}
+@keyframes olive-finish{0%{opacity:0}8%,78%{opacity:1}100%{opacity:0}}
+.oliveparty{position:absolute;inset:0;z-index:6;pointer-events:none}
+.oliveparty .celebration{right:auto;top:8px;width:clamp(65px,20%,145px);height:auto;transform:translateX(-50%)}
+.oliveparty svg{display:block;width:100%;height:auto}
+@media(prefers-reduced-motion:reduce){.celebration.run{animation:none}}
 </style></head><body><main>
 <header><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 10v4M8 5v14M13 2v20M18 7v10M22 10v4"/></svg></span> Bass Notes Studio</div><div class="soundtools"><button class="secondary" id="testSound">Test sound</button><button class="sound" id="sound" aria-pressed="true">◖)) Sound on</button></div></header>
 <div id="audioStatus" role="status" aria-live="polite"></div>
@@ -267,11 +274,11 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
 <path d="M65 84 Q76 99 89 82 Q79 110 65 84Z" fill="#34491e" stroke="#405821" stroke-width="1.5"/>
 <path d="M69 85 Q78 91 86 84" fill="none" stroke="#fff3d0" stroke-width="3" stroke-linecap="round"/>
 <path d="M62 110 Q73 119 88 112" fill="none" stroke="#719535" stroke-width="2" stroke-linecap="round"/>
-</g></svg></div><div class="neck short"><div class="board" id="board" aria-label="Bass fretboard"></div><div class="fretlabels" id="fretlabels"></div></div></div>
-<aside class="quizrail" id="quizrail" hidden><div class="eyebrow">Your answer</div><h3>Select a note</h3><p class="quizSwipe">Swipe the answers if needed to see all 12 notes.</p></aside></div>
+</g></svg></div><div id="oliveParty" class="oliveparty" aria-hidden="true" hidden></div><div class="neck short"><div class="board" id="board" aria-label="Bass fretboard"></div><div class="fretlabels" id="fretlabels"></div></div></div>
+<aside class="quizrail" id="quizrail" hidden><h3 class="eyebrow">Select a note</h3><p class="quizSwipe">Swipe the answers if needed to see all 12 notes.</p></aside></div>
 <div class="under"><span id="stringGuide">G · D · A · E from top to bottom</span><span class="desktopNeckHint">Use Larger frets for wider touch targets</span><span class="phoneNeckHint">Swipe horizontally to explore the neck</span></div></section>
 <div class="lower"><section class="panel card" aria-live="polite"><div class="eyebrow" id="readLabel">Current note</div><div class="readout"><div class="bigNote" id="note">—</div><div><h3 id="noteTitle">Ready to explore</h3><p id="noteDetail">Tap a string position above.</p></div></div><button class="secondary" id="replay" disabled>Play note again</button><div class="legend" id="legend" hidden></div></section>
-<section class="panel card" id="side"><div class="eyebrow" id="sideLabel">Practice tip</div><h3 id="sideTitle">Start with the open strings</h3><p id="sideText">The open strings are at the left. Each fret raises the pitch by one semitone, and fret 12 and 24 mark the octaves.</p><div id="quizArea" hidden><div class="quizgrid" id="answers"></div><div id="quizFeedback" class="quizfeedback" role="status" hidden></div><button class="nextprimary" id="next" hidden>Next question</button><div class="stats"><span>Correct <b id="score">0 / 0</b></span><span>Streak <b id="streak">0</b></span></div><button class="secondary" id="reset">Reset score</button></div><div id="scaleArea" hidden><div class="scaleNotes" id="scaleNotes" aria-label="Scale notes"></div><button class="secondary" id="scalePlay" disabled>Play scale</button><p id="scaleStatus" role="status">Tap a root to play the scale.</p></div><div id="intervalArea" hidden><div class="scaleNotes" id="triadNotes" aria-label="Triad notes"></div><button class="secondary" id="triadPlay" disabled>Play triad</button><p id="triadStatus" role="status">Tap a root to hear the triad.</p></div></section></div>
+<section class="panel card" id="side"><div class="eyebrow" id="sideLabel">Practice tip</div><h3 id="sideTitle">Start with the open strings</h3><p id="sideText">The open strings are at the left. Each fret raises the pitch by one semitone, and fret 12 and 24 mark the octaves.</p><div id="quizArea" hidden><div class="quizgrid" id="answers"></div><div id="quizFeedback" class="quizfeedback" role="status" hidden></div><div class="stats"><span>Correct <b id="score">0 / 0</b></span><span>Streak <b id="streak">0</b></span></div><button class="secondary" id="reset">Reset score</button></div><div id="scaleArea" hidden><div class="scaleNotes" id="scaleNotes" aria-label="Scale notes"></div><button class="secondary" id="scalePlay" disabled>Play scale</button><p id="scaleStatus" role="status">Tap a root to play the scale.</p></div><div id="intervalArea" hidden><div class="scaleNotes" id="triadNotes" aria-label="Triad notes"></div><button class="secondary" id="triadPlay" disabled>Play triad</button><p id="triadStatus" role="status">Tap a root to hear the triad.</p></div></section></div>
 <p class="hint" id="tuningHint">Standard tuning · E1 A1 D2 G2 · Sharps are used for note names</p>
 <footer class="appCredit">Created by Guillermo Melantoni</footer>
 </main>
@@ -450,11 +457,34 @@ function play(m,report=false){
   });
  }catch(e){if(request===playRequest)playSynth(m,report);}
 }
-function celebrate(){
- const c=el('celebration');clearTimeout(celebrationTimer);c.hidden=false;c.classList.remove('run');
- void c.offsetWidth;c.classList.add('run');
- celebrationTimer=setTimeout(()=>{c.hidden=true;c.classList.remove('run');},2600);
+function clearCelebration(){
+ clearTimeout(celebrationTimer);
+ const c=el('celebration');c.hidden=true;c.classList.remove('run');
+ const party=el('oliveParty');party.hidden=true;party.replaceChildren();
 }
+function celebrate(group=false){
+ clearCelebration();
+ const c=el('celebration'),party=el('oliveParty'),duration=group?3200:2600;
+ if(group){
+  party.hidden=false;
+  [12,31,50,69,88].forEach((left,i)=>{
+   const copy=c.cloneNode(true);copy.removeAttribute('id');copy.hidden=false;
+   const gradient=copy.querySelector('[id="oliveSkin"]');
+   if(gradient){
+    const id='oliveSkinParty'+i;gradient.id=id;
+    copy.querySelectorAll('[fill="url(#oliveSkin)"]').forEach(node=>node.setAttribute('fill','url(#'+id+')'));
+   }
+   copy.style.left=left+'%';copy.style.setProperty('--celebration-time',duration+'ms');
+   party.append(copy);void copy.offsetWidth;copy.classList.add('run');
+  });
+ }else{
+  c.hidden=false;c.style.setProperty('--celebration-time',duration+'ms');
+  void c.offsetWidth;c.classList.add('run');
+ }
+ celebrationTimer=setTimeout(clearCelebration,duration);
+}
+let quizAdvanceTimer;
+function cancelQuizAdvance(){clearTimeout(quizAdvanceTimer);quizAdvanceTimer=null;}
 const cells=[];
 function build(){
  el('board').replaceChildren();el('fretlabels').replaceChildren();cells.length=0;
@@ -678,12 +708,12 @@ document.querySelectorAll('[data-triad]').forEach(b=>b.addEventListener('click',
  updateTriadLegend();if(level===3&&selected)startTriad();
 }));
 function question(){
- el('celebration').hidden=true;clearTimeout(celebrationTimer);
+ cancelQuizAdvance();clearCelebration();
  el('quizFeedback').hidden=true;
  answered=false;selected=null;
  let c;do{c=cells[Math.floor(Math.random()*cells.length)];}while(target&&c.s===target.s&&c.f===target.f);
  target=c;el('note').textContent='?';el('noteTitle').textContent='Name this note';el('noteDetail').textContent=strings[c.s].name+' string · '+(c.f?'Fret '+c.f:'Open string');el('replay').disabled=true;
- el('sideTitle').textContent='Choose a note';el('sideText').textContent='Look for the gold marker, then select its note name.';el('next').hidden=true;
+ el('sideTitle').textContent='Choose a note';el('sideText').textContent='Look for the gold marker, then select its note name.';
  [...el('answers').children].forEach(b=>{b.disabled=false;b.style.borderColor='';});render();
  const scroll=document.querySelector('.neckscroll'),marker=target.b.getBoundingClientRect(),viewport=scroll.getBoundingClientRect();
  const inset=phoneLayout.matches&&c.f>0?58:0;
@@ -692,17 +722,22 @@ function question(){
 }
 function answer(i){
  if(answered||!target)return;
- const right=target.m%12===i;total++;if(right){correct++;streak++;celebrate();}else streak=0;answered=true;describe(target);play(target.m);
+ const right=target.m%12===i;total++;if(right){correct++;streak++;celebrate(correct%10===0);}else streak=0;answered=true;describe(target);play(target.m);
  el('sideTitle').textContent=right?'Correct!':'Good try';
  el('sideText').textContent=right?'That is '+noteName(target.m)+'.':'The note is '+noteName(target.m)+'. Try the next one.';
  el('score').textContent=correct+' / '+total;el('streak').textContent=streak;
  [...el('answers').children].forEach((b,j)=>{b.disabled=true;if(j===target.m%12)b.style.borderColor='#68edc2';else if(j===i)b.style.borderColor='#f3a6e2';});
  el('quizFeedback').textContent=right?'Correct! Great work.':'The answer is '+noteName(target.m)+'. Keep going!';
  el('quizFeedback').classList.toggle('right',right);el('quizFeedback').hidden=false;
- el('next').hidden=false;render();el('next').focus({preventScroll:true});
+ render();
+ cancelQuizAdvance();
+ quizAdvanceTimer=setTimeout(()=>{
+  if(level!==2||!answered)return;
+  question();
+ },right?(correct%10===0?3200:2600):2000);
 }
 function switchLevel(n){
- stopScale();stopTriad();triadSequence=[];level=n;selected=null;target=null;answered=false;el('celebration').hidden=true;clearTimeout(celebrationTimer);
+ cancelQuizAdvance();clearCelebration();stopScale();stopTriad();triadSequence=[];level=n;selected=null;target=null;answered=false;
  el('playarea').classList.toggle('quizmode',n===2);el('quizrail').hidden=n!==2;
  document.querySelectorAll('.level').forEach(b=>{const on=+b.dataset.level===n;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
  el('levelLabel').textContent=['','Level 1 · Explore','Level 2 · Note quiz','Level 4 · Intervals','Level 5 · Scales','Level 6 · Modes','Level 3 · Sight reading'][n];
@@ -728,7 +763,6 @@ names.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b
 [['R · Root','#68edc2'],['3 · Major third','#ffd075'],['3m · Minor third','#f3a6e2'],['5 · Perfect fifth','#8dbbff']].forEach(([label,color])=>{const s=document.createElement('span'),i=document.createElement('i');i.className='swatch';i.style.setProperty('--c',color);s.append(i,document.createTextNode(label));el('legend').append(s);});
 document.querySelectorAll('.level').forEach(b=>b.addEventListener('click',()=>switchLevel(+b.dataset.level)));
 el('sightNext').addEventListener('click',()=>sightQuestion());
-el('next').addEventListener('click',()=>{question();if(window.matchMedia('(max-width:1200px)').matches)document.querySelector('.neckscroll').scrollIntoView({block:'nearest'});el('answers').firstElementChild.focus({preventScroll:true});});
 function stopScale(){
  clearTimeout(scaleTimer);scaleTimer=null;
  if(scalePlaying){activeSources.forEach(src=>{try{src.stop();}catch(e){}});if(fallbackAudio)fallbackAudio.pause();}

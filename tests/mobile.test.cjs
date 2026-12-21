@@ -73,3 +73,27 @@ test('a touch end unlocks suspended audio',async()=>{
  assert.equal(app.run('audioContext.state'),'running');
  assert.ok(app.run('audioContext.sampleRate')>0);
 });
+
+test('note quiz advances automatically and marks each tenth correct answer',()=>{
+ const app=setup(),timers=[];
+ app.ctx.setTimeout=(fn,ms)=>{timers.push({fn,ms});return timers.length};
+ app.ctx.clearTimeout=()=>{};
+ app.run('play=()=>{}; celebrate=group=>{globalThis.groupCelebration=group}; level=2; question(); answer(target.m%12)');
+ assert.equal(app.run('groupCelebration'),false);
+ assert.equal(timers.at(-1).ms,2600);
+ timers.at(-1).fn();
+ assert.equal(app.run('answered'),false);
+ app.run('correct=9; answer(target.m%12)');
+ assert.equal(app.run('groupCelebration'),true);
+ assert.equal(timers.at(-1).ms,3200);
+});
+
+test('leaving the quiz prevents a pending advance',()=>{
+ const app=setup(),timers=[];
+ app.ctx.setTimeout=(fn,ms)=>{timers.push({fn,ms});return timers.length};
+ app.ctx.clearTimeout=()=>{};
+ app.run('play=()=>{}; celebrate=()=>{}; level=2; question(); answer((target.m+1)%12); level=1');
+ const target=app.run('target');
+ timers.at(-1).fn();
+ assert.equal(app.run('target'),target);
+});
