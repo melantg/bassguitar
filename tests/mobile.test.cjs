@@ -102,3 +102,27 @@ test('leaving the quiz prevents a pending advance',()=>{
  timers.at(-1).fn();
  assert.equal(app.run('target'),target);
 });
+
+test('sight reading advances after success and celebrates each tenth correct pitch',()=>{
+ const app=setup(),timers=[];
+ app.ctx.setTimeout=(fn,ms)=>{timers.push({fn,ms});return timers.length};
+ app.ctx.clearTimeout=()=>{};
+ app.run('play=()=>{};drawStaff=()=>{};celebrate=(group,count)=>{globalThis.celebrationResult=[group,count]};level=6;sightQuestion()');
+ app.run('sightAnswer(cells.find(c=>c.m!==sightTarget))');
+ assert.equal(app.run('sightCorrect'),0);
+ app.run('sightAnswer(cells.find(c=>c.m===sightTarget))');
+ assert.equal(app.run('sightCorrect'),1);
+ assert.equal(app.run('celebrationResult[0]'),false);
+ assert.equal(timers.at(-1).ms,2600);
+ app.run('sightAnswer(cells.find(c=>c.m===sightTarget))');
+ assert.equal(app.run('sightCorrect'),1);
+ timers.at(-1).fn();
+ assert.equal(app.run('sightSolved'),false);
+ for(const count of [10,20,30]){
+  app.run('sightCorrect='+(count-1)+';sightAnswer(cells.find(c=>c.m===sightTarget))');
+  assert.equal(app.run('celebrationResult[0]'),true);
+  assert.equal(app.run('celebrationResult[1]'),count);
+  assert.equal(timers.at(-1).ms,3600);
+  timers.at(-1).fn();
+ }
+});
