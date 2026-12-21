@@ -1,0 +1,75 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const html=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8');
+const script=html.split('<script>')[1].split('</script>')[0];
+
+// Exercise the mobile navigation and audio unlock without a device or browser.
+function setup(){
+ const listeners={},nodes=new Map();
+ let width=390;
+ class Element{
+  constructor(){this.children=[];this.dataset={};this.attrs={};this.events={};this.className='';this.scrollLeft=0;this.scrollWidth=1500;this.style={setProperty(){}};this.classList={add(){},remove(){},toggle(){}};}
+  get clientWidth(){return width}
+  append(...items){this.children.push(...items)}
+  replaceChildren(...items){this.children=items}
+  setAttribute(k,v){this.attrs[k]=v}
+  addEventListener(k,fn){this.events[k]=fn}
+  querySelector(selector){const n=selector.match(/data-fret="(\d+)"/);return n?this.children.find(c=>+c.dataset.fret===+n[1]):null}
+  querySelectorAll(){return this.children}
+  getBoundingClientRect(){
+   if(this.dataset.fret!==undefined){const left=+this.dataset.fret*50-node('.neckscroll').scrollLeft;return {left,right:left+50,width:50}}
+   return {left:0,right:width,width};
+  }
+  scrollTo({left}){this.scrollLeft=left}
+ }
+ function node(id){if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id)}
+ const media={matches:true,addEventListener(k,fn){this[k]=fn}};
+ class AudioContext{
+  constructor(){this.state='suspended';this.sampleRate=44100;this.destination={}}
+  createBuffer(){return {}}
+  createBufferSource(){return {connect(){},start(){},disconnect(){}}}
+  resume(){this.state='running';return Promise.resolve()}
+ }
+ const document={getElementById:node,querySelector:node,querySelectorAll:()=>[],
+  createElement:()=>new Element(),createTextNode:t=>t,
+  addEventListener:(k,fn)=>{listeners['document:'+k]=fn}};
+ const window={AudioContext,matchMedia:q=>q.includes('max-width')?media:{matches:false},
+  addEventListener:(k,fn)=>{listeners[k]=fn}};
+ const ctx=vm.createContext({document,window,console,setTimeout,clearTimeout,
+  requestAnimationFrame:fn=>{fn();return 1},cancelAnimationFrame(){}});
+ vm.runInContext(script,ctx);
+ return {node,ctx,listeners,media,resize:w=>{width=w},run:s=>vm.runInContext(s,ctx)};
+}
+
+test('phone navigation covers the selected fret count',()=>{
+ const app=setup();
+ assert.equal(app.node('fretJump').children.length,13);
+ app.run('setRange(24)');
+ assert.equal(app.node('fretJump').children.length,25);
+ app.node('fretJump').value='20';
+ app.node('fretJump').events.change();
+ assert.ok(app.node('.neckscroll').scrollLeft>0);
+ app.run('updateFretWindow()');
+ assert.match(app.node('fretWindow').textContent,/of 24/);
+ app.run('setRange(12)');
+ assert.equal(app.node('fretJump').children.length,13);
+});
+
+test('orientation changes retain the current fret window',()=>{
+ const app=setup();
+ app.run('setRange(24);scrollToFret(8,"auto");updateFretWindow()');
+ const before=app.run('firstVisibleFret');
+ app.resize(844);
+ app.listeners.orientationchange();
+ assert.ok(Math.abs(app.run('firstVisibleFret')-before)<=2);
+});
+
+test('a touch end unlocks suspended audio',async()=>{
+ const app=setup();
+ app.listeners['document:touchend']();
+ assert.equal(app.run('audioContext.state'),'running');
+ assert.ok(app.run('audioContext.sampleRate')>0);
+});
