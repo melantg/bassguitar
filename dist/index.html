@@ -198,9 +198,24 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
  main{padding-top:max(5px,env(safe-area-inset-top))}
  .panelhead{padding:7px 12px}.subtitle{display:none}
 }
+
+/* Keep answers together below the fretboard. Scroll on narrow touch screens. */
+.playarea.quizmode{grid-template-columns:minmax(0,1fr)}
+.quizrail{min-width:0;border-left:0;border-top:1px solid var(--line)}
+.quizrail .quizgrid{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:3px 2px 8px;scrollbar-width:thin}
+.quizrail .quizgrid button{flex:1 0 44px;min-width:44px;min-height:44px;padding:5px 4px}
+.quizSwipe{display:none;color:var(--muted);font-size:12px}
+@media(max-width:650px){.quizSwipe{display:block}}
+#audioHelp{margin:8px 0;color:var(--muted);font-size:14px}
+#audioHelp summary{cursor:pointer}
+#audioHelp audio{display:block;width:min(100%,360px);margin:8px 0}
 </style></head><body><main>
 <header><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 10v4M8 5v14M13 2v20M18 7v10M22 10v4"/></svg></span> Bass Notes Studio</div><div class="soundtools"><button class="secondary" id="testSound">Test sound</button><button class="sound" id="sound" aria-pressed="true">◖)) Sound on</button></div></header>
-<div id="audioStatus" role="status"></div><h1>Learn the bass neck</h1><p class="subtitle">Explore notes, test your ears and learn intervals.</p>
+<div id="audioStatus" role="status" aria-live="polite"></div>
+<details id="audioHelp"><summary>Audio troubleshooting</summary>
+<p>Use the player to test your device audio. Check media volume, the silent switch if applicable, and Bluetooth output. If this is inside an in-app browser, open the preview in Safari or Chrome.</p>
+<audio id="bassAudio" controls playsinline preload="none" src="audio/40.wav" aria-label="Bass audio test"></audio>
+</details><h1>Learn the bass neck</h1><p class="subtitle">Explore notes, test your ears and learn intervals.</p>
 <nav class="levels" aria-label="Practice levels">
 <button class="level active" data-level="1" aria-current="step"><span class="num">1</span><span><strong>Explore</strong><small>Find and hear notes</small></span></button>
 <button class="level" data-level="2"><span class="num">2</span><span><strong>Note quiz</strong><small>Name the highlighted note</small></span></button>
@@ -253,7 +268,7 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
 <path d="M69 85 Q78 91 86 84" fill="none" stroke="#fff3d0" stroke-width="3" stroke-linecap="round"/>
 <path d="M62 110 Q73 119 88 112" fill="none" stroke="#719535" stroke-width="2" stroke-linecap="round"/>
 </g></svg></div><div class="neck short"><div class="board" id="board" aria-label="Bass fretboard"></div><div class="fretlabels" id="fretlabels"></div></div></div>
-<aside class="quizrail" id="quizrail" hidden><div class="eyebrow">Your answer</div><h3>Select a note</h3></aside></div>
+<aside class="quizrail" id="quizrail" hidden><div class="eyebrow">Your answer</div><h3>Select a note</h3><p class="quizSwipe">Swipe the answers if needed to see all 12 notes.</p></aside></div>
 <div class="under"><span id="stringGuide">G · D · A · E from top to bottom</span><span class="desktopNeckHint">Use Larger frets for wider touch targets</span><span class="phoneNeckHint">Swipe horizontally to explore the neck</span></div></section>
 <div class="lower"><section class="panel card" aria-live="polite"><div class="eyebrow" id="readLabel">Current note</div><div class="readout"><div class="bigNote" id="note">—</div><div><h3 id="noteTitle">Ready to explore</h3><p id="noteDetail">Tap a string position above.</p></div></div><button class="secondary" id="replay" disabled>Play note again</button><div class="legend" id="legend" hidden></div></section>
 <section class="panel card" id="side"><div class="eyebrow" id="sideLabel">Practice tip</div><h3 id="sideTitle">Start with the open strings</h3><p id="sideText">The open strings are at the left. Each fret raises the pitch by one semitone, and fret 12 and 24 mark the octaves.</p><div id="quizArea" hidden><div class="quizgrid" id="answers"></div><div id="quizFeedback" class="quizfeedback" role="status" hidden></div><button class="nextprimary" id="next" hidden>Next question</button><div class="stats"><span>Correct <b id="score">0 / 0</b></span><span>Streak <b id="streak">0</b></span></div><button class="secondary" id="reset">Reset score</button></div><div id="scaleArea" hidden><div class="scaleNotes" id="scaleNotes" aria-label="Scale notes"></div><button class="secondary" id="scalePlay" disabled>Play scale</button><p id="scaleStatus" role="status">Tap a root to play the scale.</p></div><div id="intervalArea" hidden><div class="scaleNotes" id="triadNotes" aria-label="Triad notes"></div><button class="secondary" id="triadPlay" disabled>Play triad</button><p id="triadStatus" role="status">Tap a root to hear the triad.</p></div></section></div>
@@ -385,7 +400,7 @@ function wavFallback(m){
  const cleanup=()=>URL.revokeObjectURL(url);a.addEventListener('ended',cleanup,{once:true});a.addEventListener('error',cleanup,{once:true});
  return a.play().then(()=>true,()=>{cleanup();return false;});
 }
-async function play(m,report=false){
+async function playSynth(m,report=false){
  if(muted){if(report)el('audioStatus').textContent='Sound is muted. Turn sound on first.';return;}
  try{
   const AC=window.AudioContext||window.webkitAudioContext;
@@ -414,6 +429,26 @@ async function play(m,report=false){
   const ok=await wavFallback(m);
   if(report||!ok)el('audioStatus').textContent=ok?'Bass tone playing.':'Audio is blocked. Check your browser sound permissions and try Test sound.';
  }
+}
+// A persistent native media element gives mobile browsers a direct playback
+// path during the tap gesture. Web Audio remains available as a fallback.
+let nativePitch=40,playRequest=0;
+function play(m,report=false){
+ if(muted){if(report)el('audioStatus').textContent='Sound is muted. Turn sound on first.';return;}
+ const request=++playRequest,a=el('bassAudio');
+ try{
+  if(fallbackAudio&&fallbackAudio!==a)fallbackAudio.pause();
+  activeSources.forEach(src=>{try{src.stop();}catch(e){}});
+  if(nativePitch!==m){a.src='audio/'+m+'.wav';nativePitch=m;}
+  else a.currentTime=0;
+  fallbackAudio=a;
+  const started=a.play();
+  if(started&&started.then)started.then(()=>{
+   if(report&&request===playRequest)el('audioStatus').textContent='Playback started. If silent, check media volume and audio output below.';
+  }).catch(()=>{
+   if(request===playRequest&&!muted)playSynth(m,report);
+  });
+ }catch(e){if(request===playRequest)playSynth(m,report);}
 }
 function celebrate(){
  const c=el('celebration');clearTimeout(celebrationTimer);c.hidden=false;c.classList.remove('run');
@@ -820,8 +855,8 @@ el('zoom').addEventListener('click',()=>{
  el('zoom').textContent=large?'Fit full neck':'Larger frets';el('zoom').setAttribute('aria-pressed',String(large));
  if(!large)document.querySelector('.neckscroll').scrollLeft=0;
 });
-el('testSound').addEventListener('click',()=>play(40,true));
-el('sound').addEventListener('click',()=>{muted=!muted;if(muted){activeSources.forEach(src=>{try{src.stop();}catch(e){}});if(fallbackAudio)fallbackAudio.pause();}el('audioStatus').textContent=muted?'Sound muted.':'';el('sound').textContent=muted?'Sound off':'◖)) Sound on';el('sound').setAttribute('aria-pressed',String(!muted));});
+el('testSound').addEventListener('click',()=>{el('audioHelp').open=true;play(40,true);});
+el('sound').addEventListener('click',()=>{muted=!muted;if(muted){playRequest++;activeSources.forEach(src=>{try{src.stop();}catch(e){}});if(fallbackAudio)fallbackAudio.pause();el('bassAudio').pause();}el('audioStatus').textContent=muted?'Sound muted.':'';el('sound').textContent=muted?'Sound off':'◖)) Sound on';el('sound').setAttribute('aria-pressed',String(!muted));});
 // Keep phone navigation in sync with fret count, scrolling and rotation.
 const phoneLayout=window.matchMedia('(max-width:700px), (max-width:1000px) and (pointer:coarse)');
 let firstVisibleFret=0,resizeFrame=0;
