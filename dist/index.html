@@ -255,6 +255,11 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
 @media (max-width:1000px) and (pointer:coarse), (max-width:700px){
  .neck .cell .mark.enharmonic{font-size:10px}
 }
+
+.sightStats{display:flex;align-items:center;gap:12px;padding:0 16px 10px;flex-wrap:wrap}
+.sightStats .stats{margin:0}
+.sightStats .secondary{padding:4px 10px;font-size:13px}
+@media(max-width:700px){.sightStats .secondary{min-height:44px}}
 </style></head><body><main>
 <header><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 10v4M8 5v14M13 2v20M18 7v10M22 10v4"/></svg></span> Bass Notes Studio</div><div class="soundtools"><button class="secondary" id="testSound">Test sound</button><button class="sound" id="sound" aria-pressed="true">◖)) Sound on</button></div></header>
 <div id="audioStatus" role="status" aria-live="polite"></div>
@@ -287,6 +292,10 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
  <div class="sightInfo"><strong>Find the written note</strong><p>Bass guitar sounds an octave below written pitch. Octave markings keep high and low notes readable.</p>
  <p id="sightFeedback" role="status" aria-live="polite"></p>
 </div>
+</div>
+<div id="sightStats" class="sightStats" hidden>
+ <div class="stats" aria-live="polite"><span>Correct <b id="sightScore">0 / 0</b></span><span>Streak <b id="sightStreak">0</b></span></div>
+ <button class="secondary" id="sightReset">Reset score</button>
 </div>
 <div class="mobileNeckTools" aria-label="Fretboard navigation">
  <button id="fretPrev" type="button" aria-label="Scroll toward lower frets">Previous</button>
@@ -400,7 +409,11 @@ function roundTripIndices(length){
 }
 let celebrationTimer, fallbackAudio, activeSources=[];
 const audioBuffers=new Map();
-let sightTarget=null,sightSolved=false,sightWrong=null,sightCorrect=0,sightAdvanceTimer=null;
+let sightTarget=null,sightSolved=false,sightWrong=null,sightCorrect=0,sightTotal=0,sightStreak=0,sightAdvanceTimer=null;
+function updateSightScore(){
+ el('sightScore').textContent=sightCorrect+' / '+sightTotal;
+ el('sightStreak').textContent=sightStreak;
+}
 const earIntervals=[
  {steps:1,name:'Minor 2nd',short:'m2'},{steps:2,name:'Major 2nd',short:'M2'},
  {steps:3,name:'Minor 3rd',short:'m3'},{steps:4,name:'Major 3rd',short:'M3'},
@@ -467,11 +480,14 @@ function sightQuestion(){
 }
 function sightAnswer(c){
  if(sightSolved){play(c.m);return;}
+ sightTotal++;
  if(c.m!==sightTarget){
+  sightStreak=0;updateSightScore();
   sightWrong=c;el('sightFeedback').textContent='Try again. Check the line or space and the octave.';play(c.m);render();return;
  }
  sightSolved=true;sightWrong=null;selected=c;describe(c);play(c.m);
- sightCorrect++;const milestone=sightCorrect%10===0;celebrate(milestone,sightCorrect);
+ sightCorrect++;sightStreak++;updateSightScore();
+ const milestone=sightCorrect%10===0;celebrate(milestone,sightCorrect);
  const count=cells.filter(x=>x.m===sightTarget).length;
  el('sightFeedback').textContent='Correct! '+pitch(c.m)+' sounds here in '+count+' positions. All are highlighted in green.';
  render();
@@ -942,7 +958,7 @@ function switchLevel(n){
  el('triadType').hidden=n!==3;
  if(n===3){updateTriadLegend();el('triadNotes').replaceChildren();el('triadPlay').disabled=true;el('triadStatus').textContent='Tap a root to hear the triad.';}
  el('scaleType').hidden=n!==4;el('scaleArea').hidden=n!==4&&n!==5;
- el('modeControls').hidden=n!==5;el('sightArea').hidden=n!==6;
+ el('modeControls').hidden=n!==5;el('sightArea').hidden=n!==6;el('sightStats').hidden=n!==6;
  if(n===5){modeAnchor=null;selectModeRoot(false);}
 
  if(n===4){el('scaleNotes').replaceChildren();el('scalePlay').disabled=true;el('scaleStatus').textContent='Tap a root to play the scale.';}
@@ -1078,6 +1094,10 @@ el('modeRoot').addEventListener('change',()=>{modeRoot=+el('modeRoot').value;sel
 el('modeApproach').addEventListener('change',()=>{modeApproach=el('modeApproach').value;selectModeRoot();});
 el('oneOctave').addEventListener('click',()=>setRange(12));
 el('twoOctaves').addEventListener('click',()=>setRange(24));
+el('sightReset').addEventListener('click',()=>{
+ sightCorrect=sightTotal=sightStreak=0;updateSightScore();
+ if(level===6)sightQuestion();
+});
 el('reset').addEventListener('click',()=>{correct=total=streak=0;el('score').textContent='0 / 0';el('streak').textContent='0';question();});
 el('replay').addEventListener('click',()=>{if(level===7&&earRoot){play(earRoot.m);return;}if(selected)play(selected.m);else if(target&&answered)play(target.m);});
 el('testSound').addEventListener('click',()=>{el('audioHelp').open=true;play(40,true);});

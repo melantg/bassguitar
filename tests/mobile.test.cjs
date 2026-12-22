@@ -213,3 +213,26 @@ test('high selected roots still produce an ascending scale when possible',()=>{
  assert.equal(app.run('scaleSequence[7].m-scaleSequence[0].m'),12);
  assert.equal(app.run('scaleSequence[0].m%12===selected.m%12'),true);
 });
+
+test('sight reading reports correct attempts and resets streak on mistakes',()=>{
+ const app=setup(),timers=[];
+ app.ctx.setTimeout=(fn,ms)=>{timers.push({fn,ms});return timers.length};
+ app.ctx.clearTimeout=()=>{};
+ app.run('play=()=>{};drawStaff=()=>{};celebrate=()=>{};level=6;sightQuestion()');
+ app.run('sightAnswer(cells.find(c=>c.m===sightTarget))');
+ assert.equal(app.node('sightScore').textContent,'1 / 1');
+ assert.equal(app.node('sightStreak').textContent,1);
+ app.run('sightAnswer(cells.find(c=>c.m===sightTarget))');
+ assert.equal(app.node('sightScore').textContent,'1 / 1');
+ timers.at(-1).fn();
+ app.run('sightAnswer(cells.find(c=>c.m!==sightTarget))');
+ assert.equal(app.node('sightScore').textContent,'1 / 2');
+ assert.equal(app.node('sightStreak').textContent,0);
+ app.run('sightAnswer(cells.find(c=>c.m===sightTarget))');
+ assert.equal(app.node('sightScore').textContent,'2 / 3');
+ assert.equal(app.node('sightStreak').textContent,1);
+ app.node('sightReset').events.click();
+ assert.equal(app.node('sightScore').textContent,'0 / 0');
+ assert.equal(app.node('sightStreak').textContent,0);
+ assert.equal(app.run('sightSolved'),false);
+});
