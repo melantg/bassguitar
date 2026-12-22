@@ -235,6 +235,21 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
 .sightArea .oliveparty .celebration{width:clamp(42px,17%,90px);height:auto}
 .sightArea .jacoDrawing{height:min(100%,100px)}
 .sightArea .tributeText strong{font-size:clamp(16px,3vw,28px)}
+
+/* Each fret wire is the right edge of its column. */
+.fretlabels span{text-align:right;padding-right:3px}
+.fretlabels span:first-child{text-align:center;padding-right:0}
+@media(min-width:701px){.levels{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.earArea{border-top:1px solid var(--line);padding:12px 16px;display:grid;gap:8px}
+.earTools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.earAnswers{display:flex;gap:6px;flex-wrap:wrap}
+.earAnswers button{border:1px solid #465361;background:#26323e;border-radius:9px;padding:7px 11px;min-height:44px;font-weight:700}
+.earAnswers button:disabled{opacity:.6}
+.earAnswers button.correct{border-color:var(--mint);color:var(--mint);opacity:1}
+.earAnswers button.wrong{border-color:var(--pink);color:var(--pink);opacity:1}
+.earRoot .mark{background:var(--gold);border-color:#fff0bd}
+.earResult .mark{background:var(--mint)}
+#earFeedback{color:var(--gold);font-weight:700}
 </style></head><body><main>
 <header><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 10v4M8 5v14M13 2v20M18 7v10M22 10v4"/></svg></span> Bass Notes Studio</div><div class="soundtools"><button class="secondary" id="testSound">Test sound</button><button class="sound" id="sound" aria-pressed="true">◖)) Sound on</button></div></header>
 <div id="audioStatus" role="status" aria-live="polite"></div>
@@ -246,9 +261,10 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
 <button class="level active" data-level="1" aria-current="step"><span class="num">1</span><span><strong>Explore</strong><small>Find and hear notes</small></span></button>
 <button class="level" data-level="2"><span class="num">2</span><span><strong>Note quiz</strong><small>Name the highlighted note</small></span></button>
 <button class="level" data-level="6"><span class="num">3</span><span><strong>Sight reading</strong><small>Read the bass staff</small></span></button>
-<button class="level" data-level="3"><span class="num">4</span><span><strong>Intervals</strong><small>Map thirds and fifths</small></span></button>
-<button class="level" data-level="4"><span class="num">5</span><span><strong>Scales</strong><small>Hear a scale in order</small></span></button>
-<button class="level" data-level="5"><span class="num">6</span><span><strong>Modes</strong><small>Explore seven modes</small></span></button>
+<button class="level" data-level="3"><span class="num">4</span><span><strong>Triads</strong><small>Map thirds and fifths</small></span></button>
+<button class="level" data-level="7"><span class="num">5</span><span><strong>Intervals</strong><small>Train your ear</small></span></button>
+<button class="level" data-level="4"><span class="num">6</span><span><strong>Scales</strong><small>Hear a scale in order</small></span></button>
+<button class="level" data-level="5"><span class="num">7</span><span><strong>Modes</strong><small>Explore seven modes</small></span></button>
 </nav>
 <section class="panel"><div class="panelhead"><div><div class="eyebrow" id="levelLabel">Level 1 · Explore</div><h2 id="instruction">Tap a string to hear a note</h2><p id="description">Choose any position between the frets. The open strings are at the left.</p></div><div class="viewtools"><div class="segment" role="group" aria-label="Bass strings"><button data-strings="4" aria-pressed="true">4 strings</button><button data-strings="5" aria-pressed="false">5 strings</button><button data-strings="6" aria-pressed="false">6 strings</button></div>
 <div class="segment" role="group" aria-label="Fret count"><button id="oneOctave" aria-pressed="true">12 frets</button><button id="twoOctaves" aria-pressed="false">24 frets</button></div>
@@ -313,6 +329,16 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
  <div class="tributeText" role="status" aria-live="polite"><strong>wow! Jaco would be proud</strong><span id="tributeCount"></span></div>
 </div><div class="neck short"><div class="board" id="board" aria-label="Bass fretboard"></div><div class="fretlabels" id="fretlabels"></div></div></div>
 <aside class="quizrail" id="quizrail" hidden><h3 class="eyebrow">Select a note</h3><p class="quizSwipe">Swipe the answers if needed to see all 12 notes.</p></aside></div>
+<section id="earArea" class="earArea" hidden>
+ <div class="earTools"><button class="secondary" id="earPlay">Play two notes</button>
+ <div class="segment" role="group" aria-label="Answer type">
+ <button id="earNoteMode" aria-pressed="false">Name the note</button>
+ <button id="earIntervalMode" aria-pressed="true">Name the interval</button></div></div>
+ <p id="earPrompt">Listen to the root and the higher note, then choose the interval.</p>
+ <div id="earAnswers" class="earAnswers" aria-label="Choose an answer"></div>
+ <p id="earFeedback" role="status" aria-live="polite"></p>
+ <p class="muted">Correct <b id="earScore">0 / 0</b></p>
+</section>
 <div class="under"><span id="stringGuide">G · D · A · E from top to bottom</span><span class="desktopNeckHint">Scroll horizontally if the neck extends past the panel</span><span class="phoneNeckHint">Swipe horizontally to explore the neck</span></div></section>
 <div class="lower"><section class="panel card" aria-live="polite"><div class="eyebrow" id="readLabel">Current note</div><div class="readout"><div class="bigNote" id="note">—</div><div><h3 id="noteTitle">Ready to explore</h3><p id="noteDetail">Tap a string position above.</p></div></div><button class="secondary" id="replay" disabled>Play note again</button><div class="legend" id="legend" hidden></div></section>
 <section class="panel card" id="side"><div class="eyebrow" id="sideLabel">Practice tip</div><h3 id="sideTitle">Start with the open strings</h3><p id="sideText">The open strings are at the left. Each fret raises the pitch by one semitone, and fret 12 and 24 mark the octaves.</p><div id="quizArea" hidden><div class="quizgrid" id="answers"></div><div id="quizFeedback" class="quizfeedback" role="status" hidden></div><div class="stats"><span>Correct <b id="score">0 / 0</b></span><span>Streak <b id="streak">0</b></span></div><button class="secondary" id="reset">Reset score</button></div><div id="scaleArea" hidden><div class="scaleNotes" id="scaleNotes" aria-label="Scale notes"></div><button class="secondary" id="scalePlay" disabled>Play scale</button><p id="scaleStatus" role="status">Tap a root to play the scale.</p></div><div id="intervalArea" hidden><div class="scaleNotes" id="triadNotes" aria-label="Triad notes"></div><button class="secondary" id="triadPlay" disabled>Play triad</button><p id="triadStatus" role="status">Tap a root to hear the triad.</p></div></section></div>
@@ -357,6 +383,20 @@ const pitch=m=>noteName(m)+(Math.floor(m/12)-1);
 let celebrationTimer, fallbackAudio, activeSources=[];
 const audioBuffers=new Map();
 let sightTarget=null,sightSolved=false,sightWrong=null,sightCorrect=0,sightAdvanceTimer=null;
+const earIntervals=[
+ {steps:1,name:'Minor 2nd',short:'m2'},{steps:2,name:'Major 2nd',short:'M2'},
+ {steps:3,name:'Minor 3rd',short:'m3'},{steps:4,name:'Major 3rd',short:'M3'},
+ {steps:5,name:'Perfect 4th',short:'P4'},{steps:6,name:'Tritone',short:'TT'},
+ {steps:7,name:'Perfect 5th',short:'P5'},{steps:8,name:'Minor 6th',short:'m6'},
+ {steps:9,name:'Major 6th',short:'M6'},{steps:10,name:'Minor 7th',short:'m7'},
+ {steps:11,name:'Major 7th',short:'M7'},{steps:12,name:'Octave',short:'P8'}
+];
+let earMode='interval',earRoot=null,earStep=0,earReady=false,earAnswered=false;
+let earCorrect=0,earTotal=0,earPlayTimer=null,earAdvanceTimer=null;
+function cancelEarTimers(){
+ clearTimeout(earPlayTimer);clearTimeout(earAdvanceTimer);
+ earPlayTimer=null;earAdvanceTimer=null;
+}
 function cancelSightAdvance(){clearTimeout(sightAdvanceTimer);sightAdvanceTimer=null;}
 // Standard bass guitar notation is one octave above the sounding pitch.
 function drawStaff(m){
@@ -560,7 +600,11 @@ function render(){
  cells.forEach(c=>{
   c.b.className='cell';c.b.replaceChildren();
   if(c.f===0){const label=document.createElement('span');label.className='openname';label.textContent=strings[c.s].name;c.b.append(label);}
-  if(level===6){
+  if(level===7){
+   c.b.setAttribute('aria-label',strings[c.s].name+' string, '+(c.f?'fret '+c.f:'open'));
+   if(earRoot&&c.s===earRoot.s&&c.f===earRoot.f)mark(c,noteName(c.m),'earRoot');
+   if(earAnswered&&earRoot&&c.m===earRoot.m+earStep)mark(c,noteName(c.m),'earResult');
+  }else if(level===6){
    c.b.setAttribute('aria-label',strings[c.s].name+' string, '+(c.f?'fret '+c.f:'open'));
    if(sightSolved&&c.m===sightTarget)mark(c,noteName(c.m),'sight-match');
    if(sightWrong===c)c.b.classList.add('sight-wrong');
@@ -597,6 +641,7 @@ function render(){
 }
 function describe(c){el('note').textContent=noteName(c.m);el('noteTitle').textContent=pitch(c.m);el('noteDetail').textContent=strings[c.s].name+' string · '+(c.f?'Fret '+c.f:'Open string');el('replay').disabled=false;}
 function choose(c){
+ if(level===7){if(earRoot&&c.s===earRoot.s&&c.f===earRoot.f)play(c.m);return;}
  if(level===6){sightAnswer(c);return;}
  if(level===2){if(target&&c.s===target.s&&c.f===target.f)play(c.m);return;}
  selected=c;describe(c);
@@ -750,6 +795,73 @@ document.querySelectorAll('[data-triad]').forEach(b=>b.addEventListener('click',
  document.querySelectorAll('[data-triad]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
  updateTriadLegend();if(level===3&&selected)startTriad();
 }));
+function drawEarAnswers(){
+ const box=el('earAnswers');box.replaceChildren();
+ const choices=earMode==='note'?names.map((name,i)=>({name,value:i})):
+  earIntervals.map(x=>({name:x.name,value:x.steps}));
+ choices.forEach(choice=>{
+  const b=document.createElement('button');b.textContent=choice.name;
+  b.disabled=!earReady||earAnswered;b.addEventListener('click',()=>answerEar(choice.value));box.append(b);
+ });
+}
+function earQuestion(){
+ cancelEarTimers();clearCelebration();
+ earReady=false;earAnswered=false;
+ const previous=earRoot;
+ const intervals=earIntervals.filter(x=>cells.some(c=>c.m+x.steps<=Math.max(...cells.map(y=>y.m))));
+ const interval=intervals[Math.floor(Math.random()*intervals.length)];
+ if(!interval)return;
+ earStep=interval.steps;
+ const highest=Math.max(...cells.map(c=>c.m));
+ const roots=cells.filter(c=>c.m+earStep<=highest&&(!previous||c.s!==previous.s||c.f!==previous.f));
+ earRoot=roots[Math.floor(Math.random()*roots.length)];
+ if(!earRoot)return;
+ el('earFeedback').textContent='';el('earPlay').disabled=false;
+ el('earNoteMode').disabled=false;el('earIntervalMode').disabled=false;
+ el('earPrompt').textContent=earMode==='note'?'Listen to the root and the higher note, then name the second note.':'Listen to the root and the higher note, then name the interval.';
+ el('sideTitle').textContent='Listen and identify';
+ el('note').textContent=noteName(earRoot.m);el('noteTitle').textContent='Root · '+pitch(earRoot.m);
+ el('noteDetail').textContent=strings[earRoot.s].name+' string · '+(earRoot.f?'Fret '+earRoot.f:'Open string');
+ el('replay').disabled=false;drawEarAnswers();render();ensureFretVisible(earRoot);
+}
+function playEar(){
+ if(level!==7||!earRoot||earAnswered)return;
+ clearTimeout(earPlayTimer);earReady=false;drawEarAnswers();
+ play(earRoot.m,true);
+ earPlayTimer=setTimeout(()=>{
+  if(level!==7||earAnswered)return;
+  play(earRoot.m+earStep);earReady=true;drawEarAnswers();
+ },500);
+}
+function answerEar(value){
+ if(level!==7||!earRoot||!earReady||earAnswered)return;
+ const interval=earIntervals.find(x=>x.steps===earStep);
+ const expected=earMode==='note'?(earRoot.m+earStep)%12:earStep;
+ const right=value===expected;earAnswered=true;earTotal++;if(right){earCorrect++;celebrate(earCorrect%10===0,earCorrect);}
+ const answerName=earMode==='note'?noteName(earRoot.m+earStep):interval.name;
+ el('earFeedback').textContent=(right?'Correct! ':'The answer is '+answerName+'. ')+
+  pitch(earRoot.m)+' → '+pitch(earRoot.m+earStep)+' · '+interval.name;
+ el('earScore').textContent=earCorrect+' / '+earTotal;el('earPlay').disabled=true;
+ el('earNoteMode').disabled=true;el('earIntervalMode').disabled=true;
+ [...el('earAnswers').children].forEach((b,i)=>{
+  b.disabled=true;const v=earMode==='note'?i:earIntervals[i].steps;
+  if(v===expected)b.classList.add('correct');else if(v===value)b.classList.add('wrong');
+ });
+ render();earAdvanceTimer=setTimeout(()=>{if(level===7&&earAnswered)earQuestion();},right?(earCorrect%10===0?3600:2600):2000);
+}
+function setEarMode(mode){
+ if(earAnswered&&level===7)return;
+ earMode=mode;
+ el('earNoteMode').setAttribute('aria-pressed',String(mode==='note'));
+ el('earIntervalMode').setAttribute('aria-pressed',String(mode==='interval'));
+ if(level===7){
+  el('earPrompt').textContent=mode==='note'?'Listen to the root and the higher note, then name the second note.':'Listen to the root and the higher note, then name the interval.';
+  drawEarAnswers();
+ }
+}
+el('earPlay').addEventListener('click',playEar);
+el('earNoteMode').addEventListener('click',()=>setEarMode('note'));
+el('earIntervalMode').addEventListener('click',()=>setEarMode('interval'));
 function question(){
  cancelQuizAdvance();clearCelebration();
  el('quizFeedback').hidden=true;
@@ -780,16 +892,17 @@ function answer(i){
  },right?(correct%10===0?3600:2600):2000);
 }
 function switchLevel(n){
- cancelSightAdvance();
+ cancelSightAdvance();cancelEarTimers();
  // Keep the fretboard visible while celebrating a sight-reading answer.
  const celebrationHost=n===6?el('sightArea'):document.querySelector('.neckscroll');
  ['celebration','oliveParty','jacoTribute'].forEach(id=>celebrationHost.append(el(id)));
  cancelQuizAdvance();clearCelebration();stopScale();stopTriad();triadSequence=[];level=n;selected=null;target=null;answered=false;
  el('playarea').classList.toggle('quizmode',n===2);el('quizrail').hidden=n!==2;
  document.querySelectorAll('.level').forEach(b=>{const on=+b.dataset.level===n;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
- el('levelLabel').textContent=['','Level 1 · Explore','Level 2 · Note quiz','Level 4 · Intervals','Level 5 · Scales','Level 6 · Modes','Level 3 · Sight reading'][n];
- el('instruction').textContent=['','Tap a string to hear a note','What note is highlighted?','Explore intervals from a root','Explore a scale from a root','Explore the seven modes','Find the note on the bass'][n];
- el('description').textContent=['','Choose any position between the frets. The open strings are at the left.','Identify the gold marker using the 12 note buttons.','Tap a root to hear the root, third, fifth and octave.','Tap a root to map and hear its scale.','Choose a root and mode, or tap the neck to change the root.','Read the note on the staff and tap its position on the neck.'][n];
+ el('levelLabel').textContent=['','Level 1 · Explore','Level 2 · Note quiz','Level 4 · Triads','Level 6 · Scales','Level 7 · Modes','Level 3 · Sight reading','Level 5 · Intervals'][n];
+ el('instruction').textContent=['','Tap a string to hear a note','What note is highlighted?','Explore triads from a root','Explore a scale from a root','Explore the seven modes','Find the note on the bass','Hear the interval'][n];
+ el('description').textContent=['','Choose any position between the frets. The open strings are at the left.','Identify the gold marker using the 12 note buttons.','Tap a root to hear the root, third, fifth and octave.','Tap a root to map and hear its scale.','Choose a root and mode, or tap the neck to change the root.','Read the note on the staff and tap its position on the neck.','Play the two notes in order. The gold marker shows the root.'][n];
+ el('earArea').hidden=n!==7;
  el('triadType').hidden=n!==3;
  if(n===3){updateTriadLegend();el('triadNotes').replaceChildren();el('triadPlay').disabled=true;el('triadStatus').textContent='Tap a root to hear the triad.';}
  el('scaleType').hidden=n!==4;el('scaleArea').hidden=n!==4&&n!==5;
@@ -800,10 +913,10 @@ function switchLevel(n){
  el('quizArea').hidden=n!==2;el('intervalArea').hidden=n!==3;el('legend').hidden=n!==3;
  el('readLabel').textContent=n===3?'Root & intervals':n===2?'Quiz note':'Current note';
  el('note').textContent='—';el('noteTitle').textContent='Ready to explore';el('noteDetail').textContent='Tap a string position above.';el('replay').disabled=true;
- el('sideLabel').textContent=n===6?'Sight-reading tip':n===2?'Quiz practice':n===3?'Interval guide':n===4?'Scale guide':n===5?'Mode guide':'Practice tip';
- el('sideTitle').textContent=n===6?'Look for the same pitch':n===3?'Build your interval map':n===4?'Scale notes':n===5?'Seven sounds, one root':'Start with the open strings';
- el('sideText').textContent=n===6?'Use the bass clef lines G, B, D, F, A from bottom to top. After a correct answer, every matching pitch is highlighted.':n===4?'Choose a scale, then tap its root position. Playback uses up to three notes per string.':n===5?'Same root compares modes from one position. Parent major scale starts each mode on its corresponding scale degree.':n===3?'The root, third, fifth and octave play in order, 500 ms apart. Choose Major or Minor to change the third.':'The open strings are at the left. Each fret raises the pitch by one semitone, and fret 12 and 24 mark the octaves.';
- if(n===6)sightQuestion();else if(n===2)question();else render();
+ el('sideLabel').textContent=n===6?'Sight-reading tip':n===2?'Quiz practice':n===3?'Triad guide':n===7?'Ear training':n===4?'Scale guide':n===5?'Mode guide':'Practice tip';
+ el('sideTitle').textContent=n===7?'Listen and identify':n===6?'Look for the same pitch':n===3?'Build your interval map':n===4?'Scale notes':n===5?'Seven sounds, one root':'Start with the open strings';
+ el('sideText').textContent=n===7?'The gold marker is the root. Play the pair, then name the higher note or the distance between the notes.':n===6?'Use the bass clef lines G, B, D, F, A from bottom to top. After a correct answer, every matching pitch is highlighted.':n===4?'Choose a scale, then tap its root position. Playback uses up to three notes per string.':n===5?'Same root compares modes from one position. Parent major scale starts each mode on its corresponding scale degree.':n===3?'The root, third, fifth and octave play in order, 500 ms apart. Choose Major or Minor to change the third.':'The open strings are at the left. Each fret raises the pitch by one semitone, and fret 12 and 24 mark the octaves.';
+ if(n===7)earQuestion();else if(n===6)sightQuestion();else if(n===2)question();else render();
 }
 el('quizrail').append(el('quizArea'));
 names.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.addEventListener('click',()=>answer(i));el('answers').append(b);});
@@ -847,6 +960,7 @@ function setRange(frets){
  selected=remapPosition(oldSelected);
  modeAnchor=remapPosition(oldAnchor);
  target=remapPosition(oldTarget,false);
+ if(level===7){earQuestion();return;}
  if(level===2){if(!target)question();else render();return;}
  if(level===6){
   if(!cells.some(c=>c.m===sightTarget)||(sightSolved&&!selected)){sightQuestion();return;}
@@ -929,7 +1043,7 @@ el('modeApproach').addEventListener('change',()=>{modeApproach=el('modeApproach'
 el('oneOctave').addEventListener('click',()=>setRange(12));
 el('twoOctaves').addEventListener('click',()=>setRange(24));
 el('reset').addEventListener('click',()=>{correct=total=streak=0;el('score').textContent='0 / 0';el('streak').textContent='0';question();});
-el('replay').addEventListener('click',()=>{if(selected)play(selected.m);else if(target&&answered)play(target.m);});
+el('replay').addEventListener('click',()=>{if(level===7&&earRoot){play(earRoot.m);return;}if(selected)play(selected.m);else if(target&&answered)play(target.m);});
 el('testSound').addEventListener('click',()=>{el('audioHelp').open=true;play(40,true);});
 el('sound').addEventListener('click',()=>{muted=!muted;if(muted){playRequest++;activeSources.forEach(src=>{try{src.stop();}catch(e){}});if(fallbackAudio)fallbackAudio.pause();el('bassAudio').pause();}el('audioStatus').textContent=muted?'Sound muted.':'';el('sound').textContent=muted?'Sound off':'◖)) Sound on';el('sound').setAttribute('aria-pressed',String(!muted));});
 // Keep phone navigation in sync with fret count, scrolling and rotation.

@@ -126,3 +126,43 @@ test('sight reading advances after success and celebrates each tenth correct pit
   timers.at(-1).fn();
  }
 });
+
+test('ear training plays ascending pairs and accepts either answer style',()=>{
+ const app=setup(),timers=[],played=[];
+ app.ctx.setTimeout=(fn,ms)=>{timers.push({fn,ms});return timers.length};
+ app.ctx.clearTimeout=()=>{};
+ app.ctx.record=m=>played.push(m);
+ app.run('play=m=>record(m);celebrate=()=>{};level=7;earQuestion()');
+ const root=app.run('earRoot.m'),step=app.run('earStep');
+ assert.ok(step>=1&&step<=12);
+ assert.equal(app.run('earReady'),false);
+ app.run('answerEar(earStep)');
+ assert.equal(app.run('earTotal'),0);
+ app.run('playEar()');
+ assert.deepEqual(played,[root]);
+ assert.equal(timers.at(-1).ms,500);
+ timers.at(-1).fn();
+ assert.deepEqual(played,[root,root+step]);
+ app.run('answerEar(earStep)');
+ assert.equal(app.run('earCorrect'),1);
+ assert.equal(app.run('earAnswered'),true);
+ timers.at(-1).fn();
+ assert.equal(app.run('earAnswered'),false);
+ app.run('setEarMode("note");earReady=true;answerEar((earRoot.m+earStep)%12)');
+ assert.equal(app.run('earCorrect'),2);
+ assert.equal(app.run('earTotal'),2);
+});
+
+test('ear questions have playable targets for every tuning and fret range',()=>{
+ const app=setup();
+ app.run('play=()=>{};level=7');
+ for(const count of [4,5,6]){
+  for(const frets of [12,24]){
+   app.run('updateTuning('+count+');setRange('+frets+')');
+   for(let i=0;i<20;i++){
+    app.run('earQuestion()');
+    assert.equal(app.run('cells.some(c=>c.m===earRoot.m+earStep)'),true);
+   }
+  }
+ }
+});
