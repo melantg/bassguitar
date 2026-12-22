@@ -180,3 +180,36 @@ test('interval exercise defaults to interval answers and replays from the root',
  timers.at(-1).fn();
  assert.equal(played.length,3);
 });
+
+test('note labels show enharmonic equivalents without changing pitch',()=>{
+ const app=setup();
+ assert.equal(app.run('noteName(34)'),'A♯/B♭');
+ assert.equal(app.run('pitch(34)'),'A♯1/B♭1');
+ assert.equal(app.run('noteName(33)'),'A');
+ assert.equal(app.run('displaySpelling("B♭",34)'),'B♭/A♯');
+ assert.equal(app.run('displaySpelling("E♯",41)'),'E♯');
+});
+
+test('triads and scales play up and back down without repeating the octave',()=>{
+ for(const kind of ['triad','scale']){
+  const app=setup(),timers=[],played=[];
+  app.ctx.setTimeout=(fn,ms)=>{timers.push({fn,ms});return timers.length};
+  app.ctx.clearTimeout=()=>{};
+  app.ctx.record=m=>played.push(m);
+  app.run('play=m=>record(m);level='+(kind==='triad'?3:4)+';selected=cells.find(c=>c.s===3&&c.f===3);'+(kind==='triad'?'startTriad()':'startScale()'));
+  for(let i=0;timers.length&&i<30;i++)timers.shift().fn();
+  const ascent=kind==='triad'?4:8;
+  assert.equal(played.length,ascent*2-1);
+  assert.equal(played[ascent-1]-played[0],12);
+  assert.deepEqual(played.slice(ascent),played.slice(0,ascent-1).reverse());
+ }
+});
+
+test('high selected roots still produce an ascending scale when possible',()=>{
+ const app=setup();
+ app.run('level=4;selected=cells.find(c=>c.s===0&&c.f===maxFrets);startScale(false)');
+ assert.equal(app.run('scaleDescending'),false);
+ assert.equal(app.run('scaleSequence.length'),8);
+ assert.equal(app.run('scaleSequence[7].m-scaleSequence[0].m'),12);
+ assert.equal(app.run('scaleSequence[0].m%12===selected.m%12'),true);
+});
