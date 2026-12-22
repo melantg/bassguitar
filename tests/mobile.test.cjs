@@ -138,7 +138,6 @@ test('ear training plays ascending pairs and accepts either answer style',()=>{
  assert.equal(app.run('earReady'),false);
  app.run('answerEar(earStep)');
  assert.equal(app.run('earTotal'),0);
- app.run('playEar()');
  assert.deepEqual(played,[root]);
  assert.equal(timers.at(-1).ms,500);
  timers.at(-1).fn();
@@ -165,4 +164,19 @@ test('ear questions have playable targets for every tuning and fret range',()=>{
    }
   }
  }
+});
+
+test('interval exercise defaults to interval answers and replays from the root',()=>{
+ const app=setup(),timers=[],played=[];
+ app.ctx.setTimeout=(fn,ms)=>{timers.push({fn,ms});return timers.length};
+ app.ctx.clearTimeout=()=>{};
+ app.ctx.record=m=>played.push(m);
+ app.run('play=m=>record(m);switchLevel(7)');
+ assert.equal(app.run('earMode'),'interval');
+ const root=app.run('earRoot.m');
+ assert.deepEqual(played,[root]);
+ app.run('choose(earRoot)');
+ assert.deepEqual(played,[root,root]);
+ timers.at(-1).fn();
+ assert.equal(played.length,3);
 });

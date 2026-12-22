@@ -330,10 +330,10 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
 </div><div class="neck short"><div class="board" id="board" aria-label="Bass fretboard"></div><div class="fretlabels" id="fretlabels"></div></div></div>
 <aside class="quizrail" id="quizrail" hidden><h3 class="eyebrow">Select a note</h3><p class="quizSwipe">Swipe the answers if needed to see all 12 notes.</p></aside></div>
 <section id="earArea" class="earArea" hidden>
- <div class="earTools"><button class="secondary" id="earPlay">Play two notes</button>
+ <div class="earTools">
  <div class="segment" role="group" aria-label="Answer type">
- <button id="earNoteMode" aria-pressed="false">Name the note</button>
- <button id="earIntervalMode" aria-pressed="true">Name the interval</button></div></div>
+ <button id="earIntervalMode" aria-pressed="true">Name the interval</button>
+ <button id="earNoteMode" aria-pressed="false">Name the note</button></div></div>
  <p id="earPrompt">Listen to the root and the higher note, then choose the interval.</p>
  <div id="earAnswers" class="earAnswers" aria-label="Choose an answer"></div>
  <p id="earFeedback" role="status" aria-live="polite"></p>
@@ -641,7 +641,7 @@ function render(){
 }
 function describe(c){el('note').textContent=noteName(c.m);el('noteTitle').textContent=pitch(c.m);el('noteDetail').textContent=strings[c.s].name+' string · '+(c.f?'Fret '+c.f:'Open string');el('replay').disabled=false;}
 function choose(c){
- if(level===7){if(earRoot&&c.s===earRoot.s&&c.f===earRoot.f)play(c.m);return;}
+ if(level===7){if(earRoot&&c.s===earRoot.s&&c.f===earRoot.f)playEar();return;}
  if(level===6){sightAnswer(c);return;}
  if(level===2){if(target&&c.s===target.s&&c.f===target.f)play(c.m);return;}
  selected=c;describe(c);
@@ -816,13 +816,13 @@ function earQuestion(){
  const roots=cells.filter(c=>c.m+earStep<=highest&&(!previous||c.s!==previous.s||c.f!==previous.f));
  earRoot=roots[Math.floor(Math.random()*roots.length)];
  if(!earRoot)return;
- el('earFeedback').textContent='';el('earPlay').disabled=false;
+ el('earFeedback').textContent='';
  el('earNoteMode').disabled=false;el('earIntervalMode').disabled=false;
- el('earPrompt').textContent=earMode==='note'?'Listen to the root and the higher note, then name the second note.':'Listen to the root and the higher note, then name the interval.';
+ el('earPrompt').textContent=earMode==='note'?'Name the higher note. Tap the gold root to replay.':'Name the interval. Tap the gold root to replay.';
  el('sideTitle').textContent='Listen and identify';
  el('note').textContent=noteName(earRoot.m);el('noteTitle').textContent='Root · '+pitch(earRoot.m);
  el('noteDetail').textContent=strings[earRoot.s].name+' string · '+(earRoot.f?'Fret '+earRoot.f:'Open string');
- el('replay').disabled=false;drawEarAnswers();render();ensureFretVisible(earRoot);
+ el('replay').disabled=false;render();ensureFretVisible(earRoot);playEar();
 }
 function playEar(){
  if(level!==7||!earRoot||earAnswered)return;
@@ -841,7 +841,7 @@ function answerEar(value){
  const answerName=earMode==='note'?noteName(earRoot.m+earStep):interval.name;
  el('earFeedback').textContent=(right?'Correct! ':'The answer is '+answerName+'. ')+
   pitch(earRoot.m)+' → '+pitch(earRoot.m+earStep)+' · '+interval.name;
- el('earScore').textContent=earCorrect+' / '+earTotal;el('earPlay').disabled=true;
+ el('earScore').textContent=earCorrect+' / '+earTotal;
  el('earNoteMode').disabled=true;el('earIntervalMode').disabled=true;
  [...el('earAnswers').children].forEach((b,i)=>{
   b.disabled=true;const v=earMode==='note'?i:earIntervals[i].steps;
@@ -855,11 +855,10 @@ function setEarMode(mode){
  el('earNoteMode').setAttribute('aria-pressed',String(mode==='note'));
  el('earIntervalMode').setAttribute('aria-pressed',String(mode==='interval'));
  if(level===7){
-  el('earPrompt').textContent=mode==='note'?'Listen to the root and the higher note, then name the second note.':'Listen to the root and the higher note, then name the interval.';
+  el('earPrompt').textContent=mode==='note'?'Name the higher note. Tap the gold root to replay.':'Name the interval. Tap the gold root to replay.';
   drawEarAnswers();
  }
 }
-el('earPlay').addEventListener('click',playEar);
 el('earNoteMode').addEventListener('click',()=>setEarMode('note'));
 el('earIntervalMode').addEventListener('click',()=>setEarMode('interval'));
 function question(){
@@ -901,8 +900,9 @@ function switchLevel(n){
  document.querySelectorAll('.level').forEach(b=>{const on=+b.dataset.level===n;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
  el('levelLabel').textContent=['','Level 1 · Explore','Level 2 · Note quiz','Level 4 · Triads','Level 6 · Scales','Level 7 · Modes','Level 3 · Sight reading','Level 5 · Intervals'][n];
  el('instruction').textContent=['','Tap a string to hear a note','What note is highlighted?','Explore triads from a root','Explore a scale from a root','Explore the seven modes','Find the note on the bass','Hear the interval'][n];
- el('description').textContent=['','Choose any position between the frets. The open strings are at the left.','Identify the gold marker using the 12 note buttons.','Tap a root to hear the root, third, fifth and octave.','Tap a root to map and hear its scale.','Choose a root and mode, or tap the neck to change the root.','Read the note on the staff and tap its position on the neck.','Play the two notes in order. The gold marker shows the root.'][n];
- el('earArea').hidden=n!==7;
+ el('description').textContent=['','Choose any position between the frets. The open strings are at the left.','Identify the gold marker using the 12 note buttons.','Tap a root to hear the root, third, fifth and octave.','Tap a root to map and hear its scale.','Choose a root and mode, or tap the neck to change the root.','Read the note on the staff and tap its position on the neck.','Listen to the two notes. Tap the gold root marker to hear them again.'][n];
+ el('earArea').hidden=n!==7;el('replay').hidden=n===7;
+ if(n===7){earAnswered=false;setEarMode('interval');}
  el('triadType').hidden=n!==3;
  if(n===3){updateTriadLegend();el('triadNotes').replaceChildren();el('triadPlay').disabled=true;el('triadStatus').textContent='Tap a root to hear the triad.';}
  el('scaleType').hidden=n!==4;el('scaleArea').hidden=n!==4&&n!==5;
