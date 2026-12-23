@@ -260,8 +260,18 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
 .sightStats .stats{margin:0}
 .sightStats .secondary{padding:4px 10px;font-size:13px}
 @media(max-width:700px){.sightStats .secondary{min-height:44px}}
+
+.landscapeNotice{display:none}
+@media (orientation:portrait) and (max-width:1000px) and (pointer:coarse){
+ .landscapeNotice{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;padding:9px 12px;border:1px solid #8e703b;border-radius:10px;background:#30291d;color:var(--gold);font-size:14px}
+ .landscapeNotice button{min-height:44px;padding:5px 10px}
+}
 </style></head><body><main>
 <header><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 10v4M8 5v14M13 2v20M18 7v10M22 10v4"/></svg></span> Bass Notes Studio</div><div class="soundtools"><button class="secondary" id="testSound">Test sound</button><button class="sound" id="sound" aria-pressed="true">◖)) Sound on</button></div></header>
+<aside class="landscapeNotice" id="landscapeNotice" aria-label="Screen orientation suggestion">
+ <span>For easier fretboard practice, rotate your phone to landscape.</span>
+ <button class="secondary" id="dismissLandscape" type="button" aria-label="Dismiss landscape suggestion">Dismiss</button>
+</aside>
 <div id="audioStatus" role="status" aria-live="polite"></div>
 <details id="audioHelp"><summary>Audio troubleshooting</summary>
 <p>Use the player to test your device audio. Check media volume, the silent switch if applicable, and Bluetooth output. If this is inside an in-app browser, open the preview in Safari or Chrome.</p>
@@ -349,6 +359,7 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
  <button id="earIntervalMode" aria-pressed="true">Name the interval</button>
  <button id="earNoteMode" aria-pressed="false">Name the note</button></div></div>
  <p id="earPrompt">Listen to the root and the higher note, then choose the interval.</p>
+ <p id="earHintStatus" class="muted" aria-live="polite"></p>
  <div id="earAnswers" class="earAnswers" aria-label="Choose an answer"></div>
  <p id="earFeedback" role="status" aria-live="polite"></p>
  <p class="muted">Correct <b id="earScore">0 / 0</b></p>
@@ -424,7 +435,12 @@ const earIntervals=[
 ];
 let earMode='interval',earRoot=null,earStep=0,earReady=false,earAnswered=false;
 let earCorrect=0,earTotal=0,earPlayTimer=null,earAdvanceTimer=null;
-let earStreak=0,earHintsComplete=false,earHint=null,earHintTimer=null;
+let earStreak=0,earWrongStreak=0,earHintsComplete=false,earHint=null,earHintTimer=null;
+function updateEarHintStatus(){
+ el('earHintStatus').textContent=earHintsComplete
+  ?'Listening only · '+earWrongStreak+'/3 consecutive misses before hints return.'
+  :'Fretboard hints on · '+earStreak+'/10 correct in a row to practice by ear alone.';
+}
 function clearEarHint(){
  clearTimeout(earHintTimer);earHintTimer=null;earHint=null;
 }
@@ -890,7 +906,7 @@ function earQuestion(){
  const roots=cells.filter(c=>earHintPosition(c,earStep)&&(!previous||c.s!==previous.s||c.f!==previous.f));
  earRoot=roots[Math.floor(Math.random()*roots.length)];
  if(!earRoot)return;
- el('earFeedback').textContent='';
+ el('earFeedback').textContent='';updateEarHintStatus();
  el('earNoteMode').disabled=false;el('earIntervalMode').disabled=false;
  el('earPrompt').textContent=earMode==='note'?'Name the higher note. Tap the gold root to replay.':'Name the interval. Tap the gold root to replay.';
  el('sideTitle').textContent='Listen and identify';
@@ -913,10 +929,16 @@ function answerEar(value){
  const expected=earMode==='note'?(earRoot.m+earStep)%12:earStep;
  const right=value===expected;earAnswered=true;earTotal++;
  if(right){
-  earCorrect++;earStreak++;
+  earCorrect++;earStreak++;earWrongStreak=0;
   if(earStreak>=10){earHintsComplete=true;clearEarHint();}
   celebrate(earCorrect%10===0,earCorrect);
- }else earStreak=0;
+ }else{
+  earStreak=0;earWrongStreak++;
+  if(earWrongStreak>=3){
+   earHintsComplete=false;earWrongStreak=0;
+  }
+ }
+ updateEarHintStatus();
  const answerName=earMode==='note'?noteName(earRoot.m+earStep):interval.name;
  el('earFeedback').textContent=(right?'Correct! ':'The answer is '+answerName+'. ')+
   pitch(earRoot.m)+' → '+pitch(earRoot.m+earStep)+' · '+interval.name;
@@ -1127,6 +1149,12 @@ el('sightReset').addEventListener('click',()=>{
 });
 el('reset').addEventListener('click',()=>{correct=total=streak=0;el('score').textContent='0 / 0';el('streak').textContent='0';question();});
 el('replay').addEventListener('click',()=>{if(level===7&&earRoot){play(earRoot.m);return;}if(selected)play(selected.m);else if(target&&answered)play(target.m);});
+// Remember dismissal for this tab while leaving portrait practice available.
+try{if(sessionStorage.getItem('bassLandscapeDismissed')==='1')el('landscapeNotice').hidden=true;}catch(e){}
+el('dismissLandscape').addEventListener('click',()=>{
+ el('landscapeNotice').hidden=true;
+ try{sessionStorage.setItem('bassLandscapeDismissed','1');}catch(e){}
+});
 el('testSound').addEventListener('click',()=>{el('audioHelp').open=true;play(40,true);});
 el('sound').addEventListener('click',()=>{muted=!muted;if(muted){playRequest++;activeSources.forEach(src=>{try{src.stop();}catch(e){}});if(fallbackAudio)fallbackAudio.pause();el('bassAudio').pause();}el('audioStatus').textContent=muted?'Sound muted.':'';el('sound').textContent=muted?'Sound off':'◖)) Sound on';el('sound').setAttribute('aria-pressed',String(!muted));});
 // Keep phone navigation in sync with fret count, scrolling and rotation.

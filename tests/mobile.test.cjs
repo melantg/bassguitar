@@ -289,3 +289,33 @@ test('interval hints stay within four frets and prefer another string',()=>{
   }
  }
 });
+
+test('three consecutive misses restore hints until another ten correct in a row',()=>{
+ const app=setup();
+ app.ctx.setTimeout=()=>1;app.ctx.clearTimeout=()=>{};
+ app.run('play=()=>{};celebrate=()=>{};level=7;earQuestion()');
+ function answer(right){
+  app.run('earReady=true;earAnswered=false;answerEar('+(right?'earStep':'0')+')');
+ }
+ for(let i=0;i<10;i++)answer(true);
+ assert.equal(app.run('earHintsComplete'),true);
+ answer(false);answer(false);
+ assert.equal(app.run('earHintsComplete'),true);
+ answer(true);
+ assert.equal(app.run('earWrongStreak'),0);
+ for(let i=0;i<3;i++)answer(false);
+ assert.equal(app.run('earHintsComplete'),false);
+ app.run('showEarHint()');
+ assert.ok(app.run('earHint'));
+ for(let i=0;i<9;i++)answer(true);
+ assert.equal(app.run('earHintsComplete'),false);
+ answer(true);
+ assert.equal(app.run('earHintsComplete'),true);
+ assert.equal(app.run('earHint'),null);
+});
+
+test('landscape suggestion can be dismissed',()=>{
+ const app=setup();
+ app.node('dismissLandscape').events.click();
+ assert.equal(app.node('landscapeNotice').hidden,true);
+});
