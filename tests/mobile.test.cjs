@@ -236,3 +236,37 @@ test('sight reading reports correct attempts and resets streak on mistakes',()=>
  assert.equal(app.node('sightStreak').textContent,0);
  assert.equal(app.run('sightSolved'),false);
 });
+
+test('interval hints last through the second note and stay off after a ten-answer streak',()=>{
+ const app=setup(),timers=new Map();let id=0;
+ app.ctx.setTimeout=(fn,ms)=>{timers.set(++id,{fn,ms});return id};
+ app.ctx.clearTimeout=key=>timers.delete(key);
+ function fire(key){const timer=timers.get(key);assert.ok(timer);timers.delete(key);timer.fn();}
+ app.run('play=()=>{};celebrate=()=>{};level=7;earQuestion()');
+ assert.equal(app.run('earHint'),null);
+ fire(app.run('earPlayTimer'));
+ assert.equal(app.run('earHint.m===earRoot.m+earStep'),true);
+ assert.equal(timers.get(app.run('earHintTimer')).ms,1350);
+ fire(app.run('earHintTimer'));
+ assert.equal(app.run('earHint'),null);
+ app.run('answerEar(earStep)');
+ fire(app.run('earAdvanceTimer'));
+ fire(app.run('earPlayTimer'));
+ app.run('answerEar(0)');
+ assert.equal(app.run('earStreak'),0);
+ fire(app.run('earAdvanceTimer'));
+ for(let i=0;i<10;i++){
+  fire(app.run('earPlayTimer'));
+  assert.ok(app.run('earHint'));
+  app.run('answerEar(earStep)');
+  fire(app.run('earAdvanceTimer'));
+ }
+ assert.equal(app.run('earHintsComplete'),true);
+ fire(app.run('earPlayTimer'));
+ assert.equal(app.run('earHint'),null);
+ app.run('answerEar(0)');
+ assert.equal(app.run('earStreak'),0);
+ fire(app.run('earAdvanceTimer'));
+ fire(app.run('earPlayTimer'));
+ assert.equal(app.run('earHint'),null);
+});

@@ -248,7 +248,7 @@ h1{font-size:clamp(26px,3vw,38px);margin:3px 0 0;line-height:1.12}
 .earAnswers button.correct{border-color:var(--mint);color:var(--mint);opacity:1}
 .earAnswers button.wrong{border-color:var(--pink);color:var(--pink);opacity:1}
 .earRoot .mark{background:var(--gold);border-color:#fff0bd}
-.earResult .mark{background:var(--mint)}
+.earHint .mark{background:var(--mint);border-color:#c9ffec}
 #earFeedback{color:var(--gold);font-weight:700}
 
 .cell .mark.enharmonic{white-space:pre-line;text-align:center;font-size:9px;line-height:1;letter-spacing:-.04em}
@@ -424,9 +424,25 @@ const earIntervals=[
 ];
 let earMode='interval',earRoot=null,earStep=0,earReady=false,earAnswered=false;
 let earCorrect=0,earTotal=0,earPlayTimer=null,earAdvanceTimer=null;
+let earStreak=0,earHintsComplete=false,earHint=null,earHintTimer=null;
+function clearEarHint(){
+ clearTimeout(earHintTimer);earHintTimer=null;earHint=null;
+}
 function cancelEarTimers(){
- clearTimeout(earPlayTimer);clearTimeout(earAdvanceTimer);
+ clearTimeout(earPlayTimer);clearTimeout(earAdvanceTimer);clearEarHint();
  earPlayTimer=null;earAdvanceTimer=null;
+}
+function showEarHint(){
+ if(earHintsComplete||!earRoot)return;
+ const candidates=cells.filter(c=>c.m===earRoot.m+earStep);
+ earHint=candidates.sort((a,b)=>positionDistance(a,earRoot)-positionDistance(b,earRoot))[0]||null;
+ if(!earHint)return;
+ render();ensureFretVisible(earHint);
+ // Match the length of the bass samples used by play().
+ earHintTimer=setTimeout(()=>{
+  clearEarHint();
+  if(level===7){render();if(earRoot)ensureFretVisible(earRoot);}
+ },1350);
 }
 function cancelSightAdvance(){clearTimeout(sightAdvanceTimer);sightAdvanceTimer=null;}
 // Standard bass guitar notation is one octave above the sounding pitch.
@@ -642,7 +658,7 @@ function render(){
   if(level===7){
    c.b.setAttribute('aria-label',strings[c.s].name+' string, '+(c.f?'fret '+c.f:'open'));
    if(earRoot&&c.s===earRoot.s&&c.f===earRoot.f)mark(c,noteName(c.m),'earRoot');
-   if(earAnswered&&earRoot&&c.m===earRoot.m+earStep)mark(c,noteName(c.m),'earResult');
+   if(earHint&&c.s===earHint.s&&c.f===earHint.f)mark(c,noteName(c.m),'earHint');
   }else if(level===6){
    c.b.setAttribute('aria-label',strings[c.s].name+' string, '+(c.f?'fret '+c.f:'open'));
    if(sightSolved&&c.m===sightTarget)mark(c,noteName(c.m),'sight-match');
@@ -878,18 +894,23 @@ function earQuestion(){
 }
 function playEar(){
  if(level!==7||!earRoot||earAnswered)return;
- clearTimeout(earPlayTimer);earReady=false;drawEarAnswers();
+ clearTimeout(earPlayTimer);clearEarHint();earReady=false;drawEarAnswers();render();
  play(earRoot.m,true);
  earPlayTimer=setTimeout(()=>{
   if(level!==7||earAnswered)return;
-  play(earRoot.m+earStep);earReady=true;drawEarAnswers();
+  play(earRoot.m+earStep);showEarHint();earReady=true;drawEarAnswers();
  },500);
 }
 function answerEar(value){
  if(level!==7||!earRoot||!earReady||earAnswered)return;
  const interval=earIntervals.find(x=>x.steps===earStep);
  const expected=earMode==='note'?(earRoot.m+earStep)%12:earStep;
- const right=value===expected;earAnswered=true;earTotal++;if(right){earCorrect++;celebrate(earCorrect%10===0,earCorrect);}
+ const right=value===expected;earAnswered=true;earTotal++;
+ if(right){
+  earCorrect++;earStreak++;
+  if(earStreak>=10){earHintsComplete=true;clearEarHint();}
+  celebrate(earCorrect%10===0,earCorrect);
+ }else earStreak=0;
  const answerName=earMode==='note'?noteName(earRoot.m+earStep):interval.name;
  el('earFeedback').textContent=(right?'Correct! ':'The answer is '+answerName+'. ')+
   pitch(earRoot.m)+' → '+pitch(earRoot.m+earStep)+' · '+interval.name;
