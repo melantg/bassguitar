@@ -270,3 +270,22 @@ test('interval hints last through the second note and stay off after a ten-answe
  fire(app.run('earPlayTimer'));
  assert.equal(app.run('earHint'),null);
 });
+
+test('interval hints stay within four frets and prefer another string',()=>{
+ const app=setup();
+ for(const count of [4,5,6]){
+  for(const frets of [12,24]){
+   app.run('updateTuning('+count+');setRange('+frets+')');
+   for(let step=1;step<=12;step++){
+    assert.equal(app.run('cells.some(c=>earHintPosition(c,'+step+'))'),true);
+    assert.equal(app.run(`cells.every(root=>{
+     const hint=earHintPosition(root,${step});
+     const candidates=cells.filter(c=>c.m===root.m+${step}&&Math.abs(c.f-root.f)<=4);
+     return !candidates.length ? !hint :
+      hint&&Math.abs(hint.f-root.f)<=4&&
+      (!candidates.some(c=>c.s!==root.s)||hint.s!==root.s);
+    })`),true);
+   }
+  }
+ }
+});

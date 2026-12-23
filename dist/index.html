@@ -432,10 +432,17 @@ function cancelEarTimers(){
  clearTimeout(earPlayTimer);clearTimeout(earAdvanceTimer);clearEarHint();
  earPlayTimer=null;earAdvanceTimer=null;
 }
+// Prefer crossing strings, while keeping the hand within four frets.
+function earHintPosition(root,step){
+ if(!root)return null;
+ return cells.filter(c=>c.m===root.m+step&&Math.abs(c.f-root.f)<=4)
+  .sort((a,b)=>Number(a.s===root.s)-Number(b.s===root.s)||
+   Math.abs(a.f-root.f)-Math.abs(b.f-root.f)||
+   Math.abs(a.s-root.s)-Math.abs(b.s-root.s))[0]||null;
+}
 function showEarHint(){
  if(earHintsComplete||!earRoot)return;
- const candidates=cells.filter(c=>c.m===earRoot.m+earStep);
- earHint=candidates.sort((a,b)=>positionDistance(a,earRoot)-positionDistance(b,earRoot))[0]||null;
+ earHint=earHintPosition(earRoot,earStep);
  if(!earHint)return;
  render();ensureFretVisible(earHint);
  // Match the length of the bass samples used by play().
@@ -876,12 +883,11 @@ function earQuestion(){
  cancelEarTimers();clearCelebration();
  earReady=false;earAnswered=false;
  const previous=earRoot;
- const intervals=earIntervals.filter(x=>cells.some(c=>c.m+x.steps<=Math.max(...cells.map(y=>y.m))));
+ const intervals=earIntervals.filter(x=>cells.some(c=>earHintPosition(c,x.steps)));
  const interval=intervals[Math.floor(Math.random()*intervals.length)];
  if(!interval)return;
  earStep=interval.steps;
- const highest=Math.max(...cells.map(c=>c.m));
- const roots=cells.filter(c=>c.m+earStep<=highest&&(!previous||c.s!==previous.s||c.f!==previous.f));
+ const roots=cells.filter(c=>earHintPosition(c,earStep)&&(!previous||c.s!==previous.s||c.f!==previous.f));
  earRoot=roots[Math.floor(Math.random()*roots.length)];
  if(!earRoot)return;
  el('earFeedback').textContent='';
